@@ -257,7 +257,7 @@ def get_swap_space(S: int):
     return swap_space
 
 
-def sample_asymmetric_protocol_distillations(kappa, mu, sigma, v, beta):
+def sample_asymmetric_protocol_distillations(kappa, mu, sigma, v, beta, *, rng=None):
     """
     Generates a sequence of values for the distillation rounds in the segments
       by sampling them from a normal distribution.
@@ -269,6 +269,8 @@ def sample_asymmetric_protocol_distillations(kappa, mu, sigma, v, beta):
     - v (float): The parameter for the total number of rounds of distillation to be performed among all segments.
     - beta (float): The parameter for the simmetricity of the swap tree.
     """
+    if rng is None:
+        rng = np.random
     if kappa == 0:
         return []
     
@@ -277,7 +279,7 @@ def sample_asymmetric_protocol_distillations(kappa, mu, sigma, v, beta):
     while sum(dists) < kappa:
         # Generate a sample from the normal distribution
         # Assign out-of-bound values to the closest limit (0 or v-1)
-        sample = int(np.round(np.random.normal(mu, sigma)))
+        sample = int(np.round(rng.normal(mu, sigma)))
         sample = np.clip(sample, 0, v-1)
         
         # Add the sample if it hasn't been chosen more than beta times
@@ -290,7 +292,9 @@ def sample_asymmetric_protocol_distillations(kappa, mu, sigma, v, beta):
     return dists
 
 
-def get_protocol_from_center_spacing_symmetricity(nodes, max_dists, gamma, kappa, eta, tau):
+def get_protocol_from_center_spacing_symmetricity(
+    nodes, max_dists, gamma, kappa, eta, tau, *, rng=None
+):
     """
     Generates a protocol from its parameters.
 
@@ -320,7 +324,9 @@ def get_protocol_from_center_spacing_symmetricity(nodes, max_dists, gamma, kappa
     sigma = tau * (v-1) # std. dev. of the distribution
 
     # Sample the values for the rounds distillations for segments, from a normal distribution N(mu, sigma)
-    dists_tuple = sample_asymmetric_protocol_distillations(kappa, mu, sigma, v, beta=max_dists)
+    dists_tuple = sample_asymmetric_protocol_distillations(
+        kappa, mu, sigma, v, beta=max_dists, rng=rng
+    )
     logging.debug(f"Sampled distillation rounds: {dists_tuple}")
     dist_tree = assign_dists_to_tree(swap_tree, dists_tuple)
     protocol = dist_tree.get_sequence()

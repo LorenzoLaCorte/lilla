@@ -1,4 +1,8 @@
 
+- Implementation follow-up TODO: after the joint protocol–uniform-cutoff search,
+  refine the cutoff separately for several leading protocols, retaining competing
+  swapping trees and distillation placements. See [the X-state search guide](docs/gp_x_state.md).
+
 - when the noise model changes the optimal protocol? what physical mechanism explains that change?
 - extracting design rules
 

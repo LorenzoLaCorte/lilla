@@ -94,6 +94,26 @@ protocol selector. Subsequent non-unital storage noise can produce a general
 real-X state again. Earlier raw-CNOT or output-only-twirl results must be
 identified by their actual circuit; they do not describe BBPSSW.
 
+## Joint X-state protocol and cutoff optimization
+
+The sequential X-state runner jointly searches swapping order, DEJMPS placement,
+and one uniform memory cutoff, with classical communication enabled. Werner
+sources are specified by fidelity. Finite cutoffs lie on a logarithmic integer
+grid; every proposed protocol is also evaluated without a cutoff. Checkpoints
+retain numerical-convergence status separately from physical zero key rates.
+
+```bash
+source venv/bin/activate
+python -m src.scripts.gp_x_state --smoke
+```
+
+This checks five five-node Pauli/AD scenarios with four BO proposals each (up to
+40 distinct protocol/cutoff evaluations). Repeat to resume. Use `--preset
+validation` for BO versus all 640 beta=1 five-node protocols, and `--preset
+five-node --dry-run` to inspect the original five-node experiment plan.
+See [the experiment guide](docs/gp_x_state.md) for selection, resource limits,
+checkpoint compatibility, numerical settings, and the deferred cutoff-refinement TODO.
+
 ## Compare distillation strategies
 
 The focused study is the practical starting point. Stop an existing extensive
