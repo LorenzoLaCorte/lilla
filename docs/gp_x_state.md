@@ -97,6 +97,51 @@ than smoke. It is a pipeline check, not a converged optimization with six tasks.
 No cluster workers, parallel objective evaluations, QCNC-conclusion analysis,
 or approximation-transfer experiments are included.
 
+## Metropolitan hardware and cutoff comparison
+
+The metropolitan preset has 24 five-node cases. It combines 5, 10, and 20 km
+elementary spans with both source fidelities (0.970 and 0.990) and four memory
+layouts (uniform reference, uniformly halved or doubled lifetimes, and only the
+middle repeater with halved lifetimes). It uses the modeled rows of the hardware
+tables. The deployed Zhu et al. row serves as the experimental comparison.
+
+The loss law is \(0.26d+0.20\) dB, with \(d\) in km, applied once to the combined
+midpoint photon paths. The existing metropolitan reference note supplies the
+zero-loss generation probability of 0.00519713 and \(p_\mathrm{swap}=0.85\).
+An attempt slot includes midpoint heralding and 10 µs local overhead, giving
+35/60/110 µs at 5/10/20 km. The backend uses its existing whole-slot
+communication convention after link generation: one slot per elementary span.
+The reference node lifetimes are \(T_1=2.4\) s and \(T_2=1.71\) s. The amplitude
+damping rate is \(1/T_1\), and the pure-dephasing rate is
+\(1/T_2-1/(2T_1)\). Rates passed to the simulator are per slot.
+
+Run the matched enumeration and both BO searches in sequence:
+
+'''bash
+source venv/bin/activate
+python -m src.scripts.gp_x_state --preset metropolitan --optimizer bf
+python -m src.scripts.gp_x_state --preset metropolitan --optimizer both --gp-cutoff-search grid
+python -m src.scripts.gp_x_state --preset metropolitan --optimizer gp --gp-cutoff-search free
+'''
+
+Brute force is the metropolitan default. Grid BO reuses the first command's
+checkpoint directory and reports a comparison against the exhaustive grid,
+which includes no cutoff. Free BO uses a separate directory, probes \(C=0\)
+first, then searches positive integer cutoffs up to the grid's upper bound.
+It also evaluates the no-cutoff counterpart of every proposed protocol.
+The free-search result can be compared with the grid benchmark as a rate
+comparison. An optimum over the free interval would require a separate
+exhaustive search over that interval.
+
+Use the same case selector, distillation bound, grid, seed, and initial-design
+settings in all three commands. For a smaller pilot, append
+`--case metro_5km_f97_uniform --max-dists 0 --cutoff-grid-points 3`
+to each command. With the defaults, there are 640 protocols per case and
+nine finite cutoffs plus no cutoff (6,400 candidates per case). A dry run
+prints the cutoff grid and candidate count before simulation.
+Plans record the physical hardware values and attempt slot. Metropolitan
+summaries show the best rates in bits/s alongside the underlying bits/slot.
+
 ## Search and numerical contract
 
 The four protocol coordinates are total distillation count, swapping-tree

@@ -11,7 +11,7 @@ from src.optimization.gp_asymmetric_x_state import (
     JointEvaluator, NumericalPolicy, Scenario, cutoff_grid, decode_protocol,
     metrics_converged, physical_metrics, run_search,
 )
-from src.scripts.gp_x_state import five_node_cases, main, noise_cases
+from src.scripts.gp_x_state import five_node_cases, main, metropolitan_cases, noise_cases
 from src.utils.utility_functions import secret_key_rate
 from src.core.pauli_adc.state import RealXState
 
@@ -218,3 +218,44 @@ def test_experiment_scope_and_dry_run(tmp_path):
     main(["--smoke", "--dry-run", "--out-dir", str(tmp_path)])
     assert len(json.loads((tmp_path / "plan.json").read_text())["cases"]) == 5
     assert not list(tmp_path.glob("*/evaluations/*.json"))
+
+
+def test_metropolitan_scenarios_match_the_link_table_and_node_lifetimes():
+    cases = metropolitan_cases()
+    assert len({case.label for case in cases}) == len(cases) == 24
+    assert {case.scenario.fidelity for case in cases} == {0.97, 0.99}
+    for case in cases:
+        hardware = case.hardware
+        length = hardware["link_length_km"]
+        assert hardware["channel_loss_db"] == {5: 1.50, 10: 2.80, 20: 5.40}[length]
+        slot = hardware["slot_seconds"]
+        assert slot == pytest.approx({5: 35e-6, 10: 60e-6, 20: 110e-6}[length])
+        parameters = case.scenario.parameters()
+        relaxation = np.asarray(parameters["amplitude_damping_rate"])
+        transverse = np.asarray(parameters["pauli_mode_decay_rates"])[:, 0]
+        assert_allclose(slot / relaxation, hardware["t1_seconds"])
+        assert_allclose(slot / (transverse + relaxation / 2), hardware["t2_seconds"])
+    baseline = next(case for case in cases if case.label == "metro_5km_f97_uniform")
+    assert baseline.scenario.p_gen == pytest.approx(0.0036792872464402613)
+    weak_middle = next(case for case in cases if case.label == "metro_5km_f97_weak_middle")
+    assert weak_middle.hardware["t1_seconds"] == (2.4, 2.4, 1.2, 2.4, 2.4)
+    assert weak_middle.hardware["t2_seconds"] == (1.71, 1.71, 0.855, 1.71, 1.71)
+
+
+def test_metropolitan_plan_keeps_the_brute_force_and_grid_bo_cutoffs_matched(tmp_path):
+    common = ["--preset", "metropolitan", "--case", "metro_5km_f97_uniform", "--dry-run"]
+    plans = {}
+    for name, flags in (
+        ("bf", []),
+        ("grid", ["--optimizer", "both"]),
+        ("free", ["--gp-cutoff-search", "free"]),
+    ):
+        directory = tmp_path / name
+        main([*common, "--out-dir", str(directory), *flags])
+        plans[name] = json.loads((directory / "plan.json").read_text())["cases"][0]
+    assert plans["bf"]["optimizer"] == "bf"
+    assert plans["grid"]["optimizer"] == "both"
+    assert plans["bf"]["cutoffs"] == plans["grid"]["cutoffs"]
+    assert plans["bf"]["brute_force_candidates"] == plans["grid"]["brute_force_candidates"] == 6400
+    assert plans["free"]["optimizer"] == "gp"
+    assert plans["free"]["free_cutoff_bounds"] == [1, plans["grid"]["cutoffs"][-1]]

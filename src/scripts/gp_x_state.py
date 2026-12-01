@@ -3,10 +3,11 @@
     python -m src.scripts.gp_x_state --smoke
     python -m src.scripts.gp_x_state --preset validation
     python -m src.scripts.gp_x_state --preset five-node --dry-run
+    python -m src.scripts.gp_x_state --preset metropolitan --dry-run
 
 Execution is sequential. Repeating a command resumes its checkpoints. Smoke
 and validation use faster generation hardware; five-node retains the original
-five-node gp_bell settings and adds matched Pauli/AD and one-poor-node cases.
+five-node gp_bell settings. Metropolitan uses the 5/10/20 km hybrid settings.
 """
 
 from __future__ import annotations
@@ -22,6 +23,11 @@ from src.optimization.gp_asymmetric_x_state import (
     ROOT, Scenario, add_search_arguments, atomic_json, policy_from_args,
     run_search, search_kwargs,
 )
+from src.utils.gp_utils import get_asym_protocol_space_size
+
+
+# Calibrated non-fibre success probability from the metropolitan reference note.
+METROPOLITAN_ZERO_LOSS_P_GEN = 0.0051971313730485415
 
 
 @dataclass(frozen=True)
@@ -31,6 +37,7 @@ class Case:
     scenario: Scenario
     max_dists: int = 1
     optimizer: str = "gp"
+    hardware: dict | None = None
 
 
 def local_pauli_rates(depolarizing, dephasing):
@@ -105,16 +112,62 @@ def five_node_cases():
     return cases
 
 
+def metropolitan_cases():
+    """Cross the simulated link settings with the four node-memory scenarios."""
+    layouts = {
+        "uniform": (1.0,) * 5,
+        "short": (0.5,) * 5,
+        "long": (2.0,) * 5,
+        "weak_middle": (1.0, 1.0, 0.5, 1.0, 1.0),
+    }
+    cases = []
+    for length_km in (5, 10, 20):
+        loss_db = 0.26 * length_km + 0.20
+        # Midpoint herald travels back along the photon path. Include the
+        # reference note's 10 us local overhead in each attempt slot.
+        slot_seconds = (5 * length_km + 10) * 1e-6
+        p_gen = METROPOLITAN_ZERO_LOSS_P_GEN * 10 ** (-loss_db / 10)
+        for fidelity in (0.97, 0.99):
+            for memory, scales in layouts.items():
+                t1 = tuple(2.4 * scale for scale in scales)
+                t2 = tuple(1.71 * scale for scale in scales)
+                # AD already contributes 1/(2*T1) to transverse decay.
+                dephasing = tuple(
+                    (1 / transverse - 1 / (2 * longitudinal)) * slot_seconds
+                    for longitudinal, transverse in zip(t1, t2)
+                )
+                scenario = Scenario(
+                    fidelity=fidelity, p_gen=p_gen,
+                    pauli_mode_decay_rates=tuple((rate, rate, 0.0) for rate in dephasing),
+                    amplitude_damping_rate=tuple(slot_seconds / lifetime for lifetime in t1),
+                )
+                cases.append(Case(
+                    f"metro_{length_km}km_f{round(100 * fidelity)}_{memory}",
+                    "metropolitan", scenario, optimizer="bf",
+                    hardware=dict(
+                        link_length_km=length_km, channel_loss_db=round(loss_db, 2),
+                        slot_seconds=slot_seconds, t1_seconds=t1, t2_seconds=t2,
+                        p_gen_zero_loss=METROPOLITAN_ZERO_LOSS_P_GEN,
+                    ),
+                ))
+    return cases
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     add_search_arguments(parser)
     parser.set_defaults(gp_shots=None, gp_initial_points=None, cutoff_grid_points=None,
                         max_horizon=None)
-    parser.add_argument("--preset", choices=("smoke", "validation", "five-node"))
+    parser.add_argument("--preset", choices=("smoke", "validation", "five-node", "metropolitan"))
     parser.add_argument("--smoke", action="store_true", help="Alias for --preset smoke")
     parser.add_argument("--group", action="append",
-                        choices=("qcnc", "fidelity", "noise-grid", "large-noise", "noise"))
+                        choices=("qcnc", "fidelity", "noise-grid", "large-noise", "noise",
+                                 "metropolitan"))
     parser.add_argument("--case", action="append", help="Select case labels with shell-style patterns")
+    parser.add_argument("--optimizer", choices=("bf", "gp", "both"),
+                        help="Override the preset's search method")
+    parser.add_argument("--max-dists", type=int,
+                        help="Override the maximum distillation rounds per link")
     parser.add_argument("--out-dir", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true", help="Print/write the experiment plan only")
     args = parser.parse_args(argv)
@@ -122,9 +175,11 @@ def main(argv=None):
         parser.error("--smoke conflicts with the selected preset")
     preset = "smoke" if args.smoke else args.preset
     if preset is None:
-        parser.error("select --smoke or --preset {validation,five-node}")
+        parser.error("select --smoke or --preset {validation,five-node,metropolitan}")
     if args.max_evaluations is not None and args.max_evaluations < 0:
         parser.error("--max-evaluations must be nonnegative")
+    if args.max_dists is not None and args.max_dists < 0:
+        parser.error("--max-dists must be nonnegative")
     if preset == "smoke":
         cases = noise_cases(Scenario(p_gen=0.3, p_swap=0.9), smoke=True)
     elif preset == "validation":
@@ -135,8 +190,12 @@ def main(argv=None):
             pauli_mode_decay_rates=(0.001, 0.0014, 0.0008),
             amplitude_damping_rate=0.002,
         ), 1, "both")]
-    else:
+    elif preset == "five-node":
         cases = five_node_cases()
+    else:
+        cases = metropolitan_cases()
+        if args.gp_cutoff_search == "free" and args.optimizer is None:
+            args.optimizer = "gp"
     if args.group:
         cases = [case for case in cases if case.group in args.group]
     if args.case:
@@ -144,6 +203,14 @@ def main(argv=None):
                                              for pattern in args.case)]
     if not cases:
         parser.error("no cases match the selection")
+    cases = [
+        replace(
+            case,
+            optimizer=args.optimizer or case.optimizer,
+            max_dists=case.max_dists if args.max_dists is None else args.max_dists,
+        )
+        for case in cases
+    ]
     if args.gp_shots is None:
         args.gp_shots = 4 if preset == "smoke" else 24 if preset == "validation" else 100
     if args.gp_initial_points is None:
@@ -167,13 +234,19 @@ def main(argv=None):
     for case in cases:
         case.scenario.parameters()  # validate physics even for --dry-run
         options = search_kwargs(args, case.scenario)
-        plan.append(dict(
+        row = dict(
             label=case.label, group=case.group, nodes=case.scenario.nodes,
             fidelity=case.scenario.fidelity, parameters=case.scenario.parameters(),
             classical_communication=case.scenario.classical_communication,
             max_dists=case.max_dists, optimizer=case.optimizer,
             **options,
-        ))
+        )
+        if case.hardware is not None:
+            row["hardware"] = case.hardware
+        if case.optimizer in ("bf", "both"):
+            protocol_count = get_asym_protocol_space_size(case.scenario.nodes, case.max_dists)
+            row["brute_force_candidates"] = protocol_count * (len(options["cutoffs"]) + 1)
+        plan.append(row)
     atomic_json(output / "plan.json", dict(preset=preset, cases=plan))
     print(f"{preset}: {len(cases)} five-node cases; results in {output}", flush=True)
     if args.dry_run:
@@ -184,8 +257,10 @@ def main(argv=None):
                 mode = f"GP: initial cutoff 0, then [{lo}, {hi}] integer bins"
                 if row["optimizer"] == "both":
                     mode += f"; BF grid={row['cutoffs']}"
+            count = row.get("brute_force_candidates")
+            population = f"; {count} BF candidates" if count is not None else ""
             print(f"  {row['label']}: {row['optimizer']} beta={row['max_dists']} "
-                  f"F0={row['fidelity']} {mode} + no-cutoff")
+                  f"F0={row['fidelity']} {mode} + no-cutoff{population}")
         return
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     summary_path = output / "summary.json"
@@ -208,13 +283,23 @@ def main(argv=None):
         finally:
             logging.getLogger().removeHandler(handler)
             handler.close()
+        if case.hardware is not None:
+            summary["hardware"] = case.hardware
+            slot_seconds = case.hardware["slot_seconds"]
+            for group in ("brute_force", "gp", "gp_finite", "gp_no_cutoff"):
+                if group in summary and summary[group]["best"] is not None:
+                    best = summary[group]["best"]
+                    best["key_rate_bps"] = best["key_rate"] / slot_seconds
+            atomic_json(case_dir / "summary.json", summary)
         summaries[case.label] = summary
         if remaining is not None:
             remaining -= summary["new_evaluations"]
         atomic_json(output / "summary.json", summaries)
         best = summary["gp"]["best"] if case.optimizer != "bf" else summary["brute_force"]["best"]
+        rate_field = "key_rate_bps" if case.hardware is not None else "key_rate"
+        rate_label = "best_key_rate_bps" if case.hardware is not None else "best_rate"
         print(f"{case.label}: new={summary['new_evaluations']}, "
-              f"best_rate={None if best is None else best['key_rate']}", flush=True)
+              f"{rate_label}={None if best is None else best[rate_field]}", flush=True)
 
 
 if __name__ == "__main__":
