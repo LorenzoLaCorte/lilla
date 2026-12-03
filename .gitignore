@@ -10,6 +10,7 @@
 *.pyc
 *.npy
 *.pdf
+!analyses/**/*.pdf
 .cache/v/cache/lastfailed
 /.ipynb_checkpoints
 
