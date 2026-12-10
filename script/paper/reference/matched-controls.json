@@ -1,0 +1,220 @@
+[
+  {
+    "point": "optimistic-reference",
+    "protocol": [
+      "s0",
+      "s2",
+      "s1"
+    ],
+    "cutoff": null,
+    "status": "complete",
+    "horizon": 8192,
+    "metrics": {
+      "coverage": 0.9999999992282029,
+      "mean_time": 766.285162280296,
+      "generation_rate": 0.0013049972115135571,
+      "fidelity": 0.5391425450639231,
+      "e_x": 0.30850496824247375,
+      "e_z": 0.3047049733872063,
+      "secret_fraction": 0.0,
+      "key_rate": 0.0,
+      "negativity": 0.039144678627293636,
+      "key_rate_bps": 0.0,
+      "negativity_per_second": 1.0216739290842507
+    }
+  },
+  {
+    "point": "optimistic-reference",
+    "protocol": [
+      "s0",
+      "s2",
+      "s1"
+    ],
+    "cutoff": 1896,
+    "status": "complete",
+    "horizon": 8192,
+    "metrics": {
+      "coverage": 0.9999999931244743,
+      "mean_time": 771.2702627246945,
+      "generation_rate": 0.0012965623703256285,
+      "fidelity": 0.539671454364589,
+      "e_x": 0.3081160889874767,
+      "e_z": 0.30442491329586846,
+      "secret_fraction": 0.0,
+      "key_rate": 0.0,
+      "negativity": 0.03967342994672143,
+      "key_rate_bps": 0.0,
+      "negativity_per_second": 1.0287815274133782
+    }
+  },
+  {
+    "point": "optimistic-reference",
+    "protocol": [
+      "d0",
+      "d1",
+      "s0",
+      "d2",
+      "d3",
+      "s2",
+      "d1",
+      "d3",
+      "s1",
+      "d3"
+    ],
+    "cutoff": null,
+    "status": "complete",
+    "horizon": 65536,
+    "metrics": {
+      "coverage": 0.999999999994696,
+      "mean_time": 5246.130880367349,
+      "generation_rate": 0.00019061667022877957,
+      "fidelity": 0.8151343091357353,
+      "e_x": 0.14459248597442254,
+      "e_z": 0.08037349958978396,
+      "secret_fraction": 0.00036523147181738436,
+      "key_rate": 6.961920702058615e-08,
+      "negativity": 0.3151343091357377,
+      "key_rate_bps": 0.001392384140411723,
+      "negativity_per_second": 1.201397053646024
+    }
+  },
+  {
+    "point": "optimistic-reference",
+    "protocol": [
+      "d0",
+      "d1",
+      "s0",
+      "d2",
+      "d3",
+      "s2",
+      "d1",
+      "d3",
+      "s1",
+      "d3"
+    ],
+    "cutoff": 1896,
+    "status": "complete",
+    "horizon": 65536,
+    "metrics": {
+      "coverage": 0.9999999999508868,
+      "mean_time": 9022.524234562341,
+      "generation_rate": 0.00011083372834503751,
+      "fidelity": 0.852668465381571,
+      "e_x": 0.11545769821799673,
+      "e_z": 0.0635887373022303,
+      "secret_fraction": 0.1423092168402073,
+      "key_rate": 1.5772661080262574e-05,
+      "negativity": 0.35266846538158647,
+      "key_rate_bps": 0.3154532216052515,
+      "negativity_per_second": 0.7817512177592805
+    }
+  },
+  {
+    "point": "ion-memory64",
+    "protocol": [
+      "s0",
+      "s2",
+      "s1"
+    ],
+    "cutoff": null,
+    "status": "complete",
+    "horizon": 16384,
+    "metrics": {
+      "coverage": 0.9999999999907456,
+      "mean_time": 1275.6680389097355,
+      "generation_rate": 0.0007839029978791831,
+      "fidelity": 0.4528696728567867,
+      "e_x": 0.3362049881081788,
+      "e_z": 0.42185067807006904,
+      "secret_fraction": 0.0,
+      "key_rate": 0.0,
+      "negativity": -0.0,
+      "negativity_per_second": -0.0,
+      "key_rate_bps": 0.0
+    }
+  },
+  {
+    "point": "ion-memory64",
+    "protocol": [
+      "s0",
+      "s2",
+      "s1"
+    ],
+    "cutoff": 1318,
+    "status": "complete",
+    "horizon": 16384,
+    "metrics": {
+      "coverage": 0.9999999975644207,
+      "mean_time": 1472.09847305796,
+      "generation_rate": 0.0006793023824844546,
+      "fidelity": 0.4667801954294838,
+      "e_x": 0.3244942280997279,
+      "e_z": 0.41745115294157664,
+      "secret_fraction": 0.0,
+      "key_rate": 0.0,
+      "negativity": -0.0,
+      "negativity_per_second": -0.0,
+      "key_rate_bps": 0.0
+    }
+  },
+  {
+    "point": "ion-memory64",
+    "protocol": [
+      "d0",
+      "d1",
+      "s0",
+      "d2",
+      "d3",
+      "s2",
+      "d1",
+      "d3",
+      "s1"
+    ],
+    "cutoff": null,
+    "status": "complete",
+    "horizon": 65536,
+    "metrics": {
+      "coverage": 0.9999999996269708,
+      "mean_time": 5170.889554881251,
+      "generation_rate": 0.00019339032276487387,
+      "fidelity": 0.4217072346497762,
+      "e_x": 0.36794602496430384,
+      "e_z": 0.3652773963031135,
+      "secret_fraction": 0.0,
+      "key_rate": 0.0,
+      "negativity": -0.0,
+      "negativity_per_second": -0.0,
+      "key_rate_bps": 0.0
+    }
+  },
+  {
+    "point": "ion-memory64",
+    "protocol": [
+      "d0",
+      "d1",
+      "s0",
+      "d2",
+      "d3",
+      "s2",
+      "d1",
+      "d3",
+      "s1"
+    ],
+    "cutoff": 1318,
+    "status": "complete",
+    "horizon": 131072,
+    "metrics": {
+      "coverage": 0.9999999999424447,
+      "mean_time": 19168.84046337568,
+      "generation_rate": 5.216799638510307e-05,
+      "fidelity": 0.5173099236115737,
+      "e_x": 0.2820904010857726,
+      "e_z": 0.3145349826601709,
+      "secret_fraction": 0.0,
+      "key_rate": 0.0,
+      "negativity": 0.01732096877652132,
+      "negativity_per_second": 0.00018072004730400944,
+      "key_rate_bps": 0.0
+    }
+  }
+]

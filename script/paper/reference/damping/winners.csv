@@ -1,0 +1,3 @@
+regime,beta,t1_seconds,t2_seconds,protocol_space,converged,all_protocols_converged,protocol,status,horizon,error,skr_bps,mean_delivery_seconds,secret_fraction,e_x,e_z,fidelity
+with-ad,2,2.4,1.71,10935,10935,True,"[""s0"", ""s2"", ""d1"", ""d3"", ""s1"", ""d3""]",complete,16384,,7.300366039138254,0.09214299858896663,0.672677617643256,0.029819728763645525,0.01865757420252323,0.9550056425665037
+without-ad,2,,1.71,10935,10935,True,"[""d0"", ""d1"", ""s0"", ""d2"", ""d3"", ""s2"", ""d1"", ""d3"", ""s1""]",complete,32768,,10.059809205607403,0.07729197582746526,0.7775425299487199,0.022407249153916065,0.008069767619845403,0.9698723529944296

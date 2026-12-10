@@ -1,0 +1,122 @@
+{
+  "provenance": {
+    "source_doi": "10.1038/s41586-026-10177-4",
+    "source_equation": 1,
+    "reference_herald_rate_per_second": 0.327,
+    "herald_rate_excitation": 0.025,
+    "t1_seconds": 1.16,
+    "t1_basis": "Natural lifetime of the metastable level used as a storage proxy.",
+    "t2_seconds": 1.1,
+    "t2_basis": "Twice the measured two-ion transverse correlation decay time of 0.550 s.",
+    "t2_measurement_excitation": 0.17
+  },
+  "reference_parameters": {
+    "p_gen": [
+      0.0016350000000000002,
+      0.0016350000000000002,
+      0.0016350000000000002,
+      0.0016350000000000002
+    ],
+    "p_swap": 1.0,
+    "pauli_mode_decay_rates": [
+      [
+        0.002390282131661442,
+        0.002390282131661442,
+        0.0
+      ],
+      [
+        0.002390282131661442,
+        0.002390282131661442,
+        0.0
+      ],
+      [
+        0.002390282131661442,
+        0.002390282131661442,
+        0.0
+      ],
+      [
+        0.002390282131661442,
+        0.002390282131661442,
+        0.0
+      ],
+      [
+        0.002390282131661442,
+        0.002390282131661442,
+        0.0
+      ]
+    ],
+    "amplitude_damping_rate": [
+      0.004310344827586208,
+      0.004310344827586208,
+      0.004310344827586208,
+      0.004310344827586208,
+      0.004310344827586208
+    ],
+    "bell_outcomes": "all_corrected",
+    "distillation_strategy": "dejmps",
+    "cut_type": "memory_time",
+    "p_distillation": 1.0,
+    "swap_bell_fidelity": 0.95,
+    "bin_seconds": 0.005,
+    "span_signal_seconds": 5e-05,
+    "ion_model_digest": "327a0b5888dc760022bf6c02cee85c6d0a7569d2bab530fb9cb506edc8486258",
+    "real_x_coordinates": [
+      [
+        1.0,
+        -0.025000000000000022,
+        0.025000000000000022,
+        0.95,
+        0.975,
+        -0.975
+      ],
+      [
+        1.0,
+        -0.025000000000000022,
+        0.025000000000000022,
+        0.95,
+        0.975,
+        -0.975
+      ],
+      [
+        1.0,
+        -0.025000000000000022,
+        0.025000000000000022,
+        0.95,
+        0.975,
+        -0.975
+      ],
+      [
+        1.0,
+        -0.025000000000000022,
+        0.025000000000000022,
+        0.95,
+        0.975,
+        -0.975
+      ]
+    ],
+    "source_model": "liu-single-photon",
+    "source_alpha": 0.025000000000000022
+  },
+  "alpha_grid": [
+    0.01,
+    0.03,
+    0.05,
+    0.07,
+    0.09,
+    0.11,
+    0.13,
+    0.15
+  ],
+  "multipliers": [
+    1,
+    4,
+    16,
+    64,
+    256
+  ],
+  "alpha_and_rate_independent": true,
+  "elementary_span_km": 10,
+  "max_input_horizon_bins": 262144,
+  "search_proposals_per_point": 100,
+  "objective": "negativity"
+}

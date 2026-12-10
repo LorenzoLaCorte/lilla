@@ -28,6 +28,7 @@ from src.utils.gp_utils import get_asym_protocol_space_size
 
 # Calibrated non-fibre success probability from the metropolitan reference note.
 METROPOLITAN_ZERO_LOSS_P_GEN = 0.0051971313730485415
+METROPOLITAN_REVISED_10KM_P_GEN = 0.0027274926
 
 
 @dataclass(frozen=True)
@@ -112,7 +113,7 @@ def five_node_cases():
     return cases
 
 
-def metropolitan_cases():
+def metropolitan_cases(*, revised_10km=False):
     """Cross the simulated link settings with the four node-memory scenarios."""
     layouts = {
         "uniform": (1.0,) * 5,
@@ -123,10 +124,12 @@ def metropolitan_cases():
     cases = []
     for length_km in (5, 10, 20):
         loss_db = 0.26 * length_km + 0.20
-        # Midpoint herald travels back along the photon path. Include the
-        # reference note's 10 us local overhead in each attempt slot.
-        slot_seconds = (5 * length_km + 10) * 1e-6
-        p_gen = METROPOLITAN_ZERO_LOSS_P_GEN * 10 ** (-loss_db / 10)
+        revised = revised_10km and length_km == 10
+        # Heralding is a round trip to the midpoint. Historical presets add
+        # 10 us of local overhead and use a probabilistic swap.
+        slot_seconds = (5 * length_km + (0 if revised else 10)) * 1e-6
+        p_gen = (METROPOLITAN_REVISED_10KM_P_GEN if revised else
+                 METROPOLITAN_ZERO_LOSS_P_GEN * 10 ** (-loss_db / 10))
         for fidelity in (0.97, 0.99):
             for memory, scales in layouts.items():
                 t1 = tuple(2.4 * scale for scale in scales)
@@ -137,7 +140,7 @@ def metropolitan_cases():
                     for longitudinal, transverse in zip(t1, t2)
                 )
                 scenario = Scenario(
-                    fidelity=fidelity, p_gen=p_gen,
+                    fidelity=fidelity, p_gen=p_gen, p_swap=1.0 if revised else 0.85,
                     pauli_mode_decay_rates=tuple((rate, rate, 0.0) for rate in dephasing),
                     amplitude_damping_rate=tuple(slot_seconds / lifetime for lifetime in t1),
                 )

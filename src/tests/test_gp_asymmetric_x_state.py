@@ -259,3 +259,25 @@ def test_metropolitan_plan_keeps_the_brute_force_and_grid_bo_cutoffs_matched(tmp
     assert plans["bf"]["brute_force_candidates"] == plans["grid"]["brute_force_candidates"] == 6400
     assert plans["free"]["optimizer"] == "gp"
     assert plans["free"]["free_cutoff_bounds"] == [1, plans["grid"]["cutoffs"][-1]]
+
+
+def test_liu_negativity_uses_full_state_and_accounts_for_final_retries(tmp_path):
+    from src.core.pauli_adc.state import matrix_to_coordinates
+    from src.scripts.gp_trapped_ion import ion_reference
+    from src.scripts.gp_trapped_ion_negativity import LiuNegativityEvaluator, negativity
+
+    # An entangled X-state with target Bell fidelity below one half.
+    rho = np.diag([.2, .6, 0, .2])
+    rho[0, 3] = rho[3, 0] = .2
+    assert negativity(matrix_to_coordinates(rho)) == pytest.approx((np.hypot(.6, .4) - .6) / 2)
+    scenario = replace(ion_reference(.005), nodes=3, p_gen=.4)
+    run = LiuNegativityEvaluator(scenario, NumericalPolicy(), tmp_path, cutoffs=(2, 8))
+    for protocol in (("s0",), ("s0", "d1"), ("d0", "s0")):
+        params = dict(run.parameters, protocol=protocol, mt_cut=2, t_trunc=2048)
+        pmf, states = run.simulator.asymmetric_heterogeneous_protocol(params, 2)
+        assert pmf.sum() == pytest.approx(1)
+        direct = physical_metrics(pmf, states)
+        metrics = run.evaluate_metrics(params)
+        avg = np.sum(pmf[:, None] * states, axis=0) / pmf.sum()
+        assert metrics["mean_time"] == pytest.approx(direct["mean_time"])
+        assert metrics[run.score_field] == pytest.approx(negativity(avg) / (.005 * direct["mean_time"]))

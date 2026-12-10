@@ -1,0 +1,2179 @@
+{
+  "settings": {
+    "min_level": 2,
+    "max_level": 6,
+    "p_gen": 0.1,
+    "p_swap": [
+      0.2
+    ],
+    "adc_factor": 1.0,
+    "initial_horizon": 256,
+    "max_horizon": 16777216,
+    "padding_factor": 4,
+    "repeats": 3,
+    "resume": true,
+    "refresh_werner": false,
+    "plot_only": false,
+    "classical_communication": true,
+    "output_dir": "/Users/lorenzolacorte/Research/lilla/results/benchmarks/chain_scaling",
+    "coverage_target": 0.99,
+    "werner_retry_engine": "shared-full-reset-v1",
+    "stopped_sweeps": []
+  },
+  "environment": {
+    "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+    "numpy": "2.0.0",
+    "scipy": "1.14.0",
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "thread_environment": {
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null,
+      "VECLIB_MAXIMUM_THREADS": null
+    }
+  },
+  "method": {
+    "werner_retry_engine": "shared-full-reset-v1",
+    "reference": "Li et al. (2021), improve_complexity.tex, li10.pdf",
+    "original_generator": "989d0e8:plot_paper_new.py, __main__ block; removed in e6f287a",
+    "x_axis": "number of nodes = 2**nesting_level + 1",
+    "y_axis": "median wall time of a complete nested_protocol evaluation in seconds",
+    "calibration_timed": false,
+    "common_horizon": true,
+    "plot_encoding": "color=p_swap; marker and line style=backend",
+    "pauli_adc_order": "pauli_after_adc",
+    "noise_comparison": "Pauli link decay matches Werner when adc_factor=0; nonzero ADC changes states, not corrected swap PMFs"
+  },
+  "records": [
+    {
+      "p_swap": 0.2,
+      "nesting_level": 2,
+      "nodes": 5,
+      "horizon": 4096,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.2,
+          "cut_type": "memory_time",
+          "mt_cut": 210,
+          "w0": 1.0,
+          "t_coh": 2500.0
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.2,
+          "cut_type": "memory_time",
+          "mt_cut": 210,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.0002,
+          "amplitude_damping_rate": 0.0004,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9991416079425018,
+        "X-state": 0.9991416079404468
+      },
+      "max_pmf_discrepancy": 1.2372915192404577e-15,
+      "calibration": [
+        {
+          "horizon": 256,
+          "coverage": {
+            "Werner": 0.35083992854031965,
+            "X-state": 0.32857287473000873
+          }
+        },
+        {
+          "horizon": 512,
+          "coverage": {
+            "Werner": 0.582640446773176,
+            "X-state": 0.5681999428829656
+          }
+        },
+        {
+          "horizon": 1024,
+          "coverage": {
+            "Werner": 0.823475587696223,
+            "X-state": 0.8227700643795977
+          }
+        },
+        {
+          "horizon": 2048,
+          "coverage": {
+            "Werner": 0.9700150954044487,
+            "X-state": 0.9700144169590188
+          }
+        },
+        {
+          "horizon": 4096,
+          "coverage": {
+            "Werner": 0.9991416079425018,
+            "X-state": 0.9991416079404468
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.0021042079999915586,
+          0.00212375000000975,
+          0.0018287909999799012
+        ],
+        "X-state": [
+          0.007045917000141344,
+          0.006964250000237371,
+          0.007161957999414881
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.0021042079999915586,
+        "X-state": 0.007045917000141344
+      }
+    },
+    {
+      "p_swap": 0.2,
+      "nesting_level": 3,
+      "nodes": 9,
+      "horizon": 32768,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.2,
+          "cut_type": "memory_time",
+          "mt_cut": 1049,
+          "w0": 1.0,
+          "t_coh": 12499.999999999998
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.2,
+          "cut_type": "memory_time",
+          "mt_cut": 1049,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 4e-05,
+          "amplitude_damping_rate": 8e-05,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9993039983479955,
+        "X-state": 0.9993039983227957
+      },
+      "max_pmf_discrepancy": 2.0799470002233478e-15,
+      "calibration": [
+        {
+          "horizon": 4096,
+          "coverage": {
+            "Werner": 0.5959567097051008,
+            "X-state": 0.5829509621771725
+          }
+        },
+        {
+          "horizon": 8192,
+          "coverage": {
+            "Werner": 0.8336871849166136,
+            "X-state": 0.8331064890327662
+          }
+        },
+        {
+          "horizon": 16384,
+          "coverage": {
+            "Werner": 0.973137184084198,
+            "X-state": 0.9731367297923383
+          }
+        },
+        {
+          "horizon": 32768,
+          "coverage": {
+            "Werner": 0.9993039983479955,
+            "X-state": 0.9993039983227957
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.016415082999856168,
+          0.015947791999906258,
+          0.015601582999806851
+        ],
+        "X-state": [
+          0.06870324999999866,
+          0.07291262499984441,
+          0.07046362500022951
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.015947791999906258,
+        "X-state": 0.07046362500022951
+      }
+    },
+    {
+      "p_swap": 0.2,
+      "nesting_level": 4,
+      "nodes": 17,
+      "horizon": 262144,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.2,
+          "cut_type": "memory_time",
+          "mt_cut": 5249,
+          "w0": 1.0,
+          "t_coh": 62499.999999999985
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.2,
+          "cut_type": "memory_time",
+          "mt_cut": 5249,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 8.000000000000001e-06,
+          "amplitude_damping_rate": 1.6000000000000003e-05,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9993275877808265,
+        "X-state": 0.9993275874252463
+      },
+      "max_pmf_discrepancy": 3.67828970136274e-15,
+      "calibration": [
+        {
+          "horizon": 32768,
+          "coverage": {
+            "Werner": 0.6002935656624235,
+            "X-state": 0.5877988729794325
+          }
+        },
+        {
+          "horizon": 65536,
+          "coverage": {
+            "Werner": 0.8360809107576977,
+            "X-state": 0.8355191951816706
+          }
+        },
+        {
+          "horizon": 131072,
+          "coverage": {
+            "Werner": 0.9737005544311045,
+            "X-state": 0.9737001260293906
+          }
+        },
+        {
+          "horizon": 262144,
+          "coverage": {
+            "Werner": 0.9993275877808265,
+            "X-state": 0.9993275874252463
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.21309154200002922,
+          0.2075421249999181,
+          0.2131382919999396
+        ],
+        "X-state": [
+          0.7668763329993453,
+          0.7706584580000708,
+          0.7887478339998779
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.21309154200002922,
+        "X-state": 0.7706584580000708
+      }
+    },
+    {
+      "p_swap": 0.2,
+      "nesting_level": 5,
+      "nodes": 33,
+      "horizon": 2097152,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.2,
+          "cut_type": "memory_time",
+          "mt_cut": 26249,
+          "w0": 1.0,
+          "t_coh": 312499.99999999994
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.2,
+          "cut_type": "memory_time",
+          "mt_cut": 26249,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 1.6000000000000004e-06,
+          "amplitude_damping_rate": 3.2000000000000007e-06,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9991736940953464,
+        "X-state": 0.9991736889233995
+      },
+      "max_pmf_discrepancy": 6.500708937216002e-15,
+      "calibration": [
+        {
+          "horizon": 262144,
+          "coverage": {
+            "Werner": 0.5927170999400023,
+            "X-state": 0.579826702164277
+          }
+        },
+        {
+          "horizon": 524288,
+          "coverage": {
+            "Werner": 0.828383950841552,
+            "X-state": 0.8277030167943583
+          }
+        },
+        {
+          "horizon": 1048576,
+          "coverage": {
+            "Werner": 0.9709449384502892,
+            "X-state": 0.9709442849126175
+          }
+        },
+        {
+          "horizon": 2097152,
+          "coverage": {
+            "Werner": 0.9991736940953464,
+            "X-state": 0.9991736889233995
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          2.089298541000062,
+          2.061028042000089,
+          2.0618661669998346
+        ],
+        "X-state": [
+          8.480943667000247,
+          8.44175579200055,
+          8.41681349999999
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 2.0618661669998346,
+        "X-state": 8.44175579200055
+      }
+    },
+    {
+      "p_swap": 0.5,
+      "nesting_level": 2,
+      "nodes": 5,
+      "horizon": 512,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 84,
+          "w0": 1.0,
+          "t_coh": 1000.0
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 84,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.0005,
+          "amplitude_damping_rate": 0.001,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.997660135474455,
+        "X-state": 0.99766013545712
+      },
+      "max_pmf_discrepancy": 2.0995939633162292e-13,
+      "calibration": [
+        {
+          "horizon": 256,
+          "coverage": {
+            "Werner": 0.9472965087189189,
+            "X-state": 0.9472931048324946
+          }
+        },
+        {
+          "horizon": 512,
+          "coverage": {
+            "Werner": 0.997660135474455,
+            "X-state": 0.99766013545712
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.0008692080000400892,
+          0.0008459580001272116,
+          0.0008250000000771252
+        ],
+        "X-state": [
+          0.0021400839996204013,
+          0.002140208000128041,
+          0.0021983750002618763
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.0008459580001272116,
+        "X-state": 0.002140208000128041
+      }
+    },
+    {
+      "p_swap": 0.5,
+      "nesting_level": 3,
+      "nodes": 9,
+      "horizon": 2048,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 168,
+          "w0": 1.0,
+          "t_coh": 2000.0
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 168,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.00025,
+          "amplitude_damping_rate": 0.0005,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9996137056481245,
+        "X-state": 0.9996137056459178
+      },
+      "max_pmf_discrepancy": 3.2979261682664074e-15,
+      "calibration": [
+        {
+          "horizon": 512,
+          "coverage": {
+            "Werner": 0.842663455186397,
+            "X-state": 0.8425392357506047
+          }
+        },
+        {
+          "horizon": 1024,
+          "coverage": {
+            "Werner": 0.9789940500811676,
+            "X-state": 0.9789939368716072
+          }
+        },
+        {
+          "horizon": 2048,
+          "coverage": {
+            "Werner": 0.9996137056481245,
+            "X-state": 0.9996137056459178
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.0018810419999226724,
+          0.0017822089998844604,
+          0.0020792079999409907
+        ],
+        "X-state": [
+          0.006547333999151306,
+          0.006569625000338419,
+          0.0067283749995112885
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.0018810419999226724,
+        "X-state": 0.006569625000338419
+      }
+    },
+    {
+      "p_swap": 0.5,
+      "nesting_level": 4,
+      "nodes": 17,
+      "horizon": 4096,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 336,
+          "w0": 1.0,
+          "t_coh": 4000.0
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 336,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.000125,
+          "amplitude_damping_rate": 0.00025,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9924435365753274,
+        "X-state": 0.9924435343221297
+      },
+      "max_pmf_discrepancy": 2.750949870393318e-12,
+      "calibration": [
+        {
+          "horizon": 2048,
+          "coverage": {
+            "Werner": 0.9079811789354393,
+            "X-state": 0.9079557957373416
+          }
+        },
+        {
+          "horizon": 4096,
+          "coverage": {
+            "Werner": 0.9924435365753274,
+            "X-state": 0.9924435343221297
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.0034914579998712725,
+          0.0034735839999484597,
+          0.0034767920001286257
+        ],
+        "X-state": [
+          0.015080042000590765,
+          0.014873250000164262,
+          0.01543516699985048
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.0034767920001286257,
+        "X-state": 0.015080042000590765
+      }
+    },
+    {
+      "p_swap": 0.5,
+      "nesting_level": 5,
+      "nodes": 33,
+      "horizon": 16384,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 672,
+          "w0": 1.0,
+          "t_coh": 8000.0
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 672,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 6.25e-05,
+          "amplitude_damping_rate": 0.000125,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9972133053233283,
+        "X-state": 0.9972133051889693
+      },
+      "max_pmf_discrepancy": 1.8390074619373253e-14,
+      "calibration": [
+        {
+          "horizon": 4096,
+          "coverage": {
+            "Werner": 0.75052997616099,
+            "X-state": 0.7502380059725564
+          }
+        },
+        {
+          "horizon": 8192,
+          "coverage": {
+            "Werner": 0.9451439776832923,
+            "X-state": 0.9451395545286748
+          }
+        },
+        {
+          "horizon": 16384,
+          "coverage": {
+            "Werner": 0.9972133053233283,
+            "X-state": 0.9972133051889693
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.013746083000114595,
+          0.0138619159999962,
+          0.013713040999846271
+        ],
+        "X-state": [
+          0.0647054159999243,
+          0.06390441700023075,
+          0.06380954099950031
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.013746083000114595,
+        "X-state": 0.06390441700023075
+      }
+    },
+    {
+      "p_swap": 0.5,
+      "nesting_level": 6,
+      "nodes": 65,
+      "horizon": 65536,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 1344,
+          "w0": 1.0,
+          "t_coh": 16000.0
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 1344,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 3.125e-05,
+          "amplitude_damping_rate": 6.25e-05,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9986716839721889,
+        "X-state": 0.9986716833621029
+      },
+      "max_pmf_discrepancy": 2.3081308999500783e-14,
+      "calibration": [
+        {
+          "horizon": 16384,
+          "coverage": {
+            "Werner": 0.7996121052455012,
+            "X-state": 0.7994171087553235
+          }
+        },
+        {
+          "horizon": 32768,
+          "coverage": {
+            "Werner": 0.9625977236063764,
+            "X-state": 0.9625965898378209
+          }
+        },
+        {
+          "horizon": 65536,
+          "coverage": {
+            "Werner": 0.9986716839721889,
+            "X-state": 0.9986716833621029
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.07159491699985665,
+          0.07179358300004424,
+          0.07067020799991042
+        ],
+        "X-state": [
+          0.30253883299974405,
+          0.3029449579998982,
+          0.30140279199986253
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.07159491699985665,
+        "X-state": 0.30253883299974405
+      }
+    },
+    {
+      "p_swap": 0.5,
+      "nesting_level": 7,
+      "nodes": 129,
+      "horizon": 262144,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 2688,
+          "w0": 1.0,
+          "t_coh": 32000.0
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 2688,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 1.5625e-05,
+          "amplitude_damping_rate": 3.125e-05,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9988901030982541,
+        "X-state": 0.9988900984907563
+      },
+      "max_pmf_discrepancy": 4.456989451443426e-14,
+      "calibration": [
+        {
+          "horizon": 65536,
+          "coverage": {
+            "Werner": 0.8126611912517167,
+            "X-state": 0.8124977246501177
+          }
+        },
+        {
+          "horizon": 131072,
+          "coverage": {
+            "Werner": 0.9661399421634046,
+            "X-state": 0.9661391411134828
+          }
+        },
+        {
+          "horizon": 262144,
+          "coverage": {
+            "Werner": 0.9988901030982541,
+            "X-state": 0.9988900984907563
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.36120133300005364,
+          0.368282458000067,
+          0.35956387500004894
+        ],
+        "X-state": [
+          1.4159662080000999,
+          1.4110192910002297,
+          1.4101917919997504
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.36120133300005364,
+        "X-state": 1.4110192910002297
+      }
+    },
+    {
+      "p_swap": 0.5,
+      "nesting_level": 8,
+      "nodes": 257,
+      "horizon": 1048576,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 5376,
+          "w0": 1.0,
+          "t_coh": 64000.0
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 5376,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 7.8125e-06,
+          "amplitude_damping_rate": 1.5625e-05,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9978717471068457,
+        "X-state": 0.9978717071273702
+      },
+      "max_pmf_discrepancy": 8.787944296686969e-14,
+      "calibration": [
+        {
+          "horizon": 262144,
+          "coverage": {
+            "Werner": 0.7824212510352241,
+            "X-state": 0.7822103559643854
+          }
+        },
+        {
+          "horizon": 524288,
+          "coverage": {
+            "Werner": 0.9534548537436531,
+            "X-state": 0.9534523344674257
+          }
+        },
+        {
+          "horizon": 1048576,
+          "coverage": {
+            "Werner": 0.9978717471068457,
+            "X-state": 0.9978717071273702
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          1.63800533299991,
+          1.61833016699984,
+          1.6239447079999536
+        ],
+        "X-state": [
+          6.7334651250002935,
+          6.755997166999805,
+          6.6869931670007645
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 1.6239447079999536,
+        "X-state": 6.7334651250002935
+      }
+    },
+    {
+      "p_swap": 0.5,
+      "nesting_level": 9,
+      "nodes": 513,
+      "horizon": 4194304,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 10752,
+          "w0": 1.0,
+          "t_coh": 128000.0
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.5,
+          "cut_type": "memory_time",
+          "mt_cut": 10752,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 3.90625e-06,
+          "amplitude_damping_rate": 7.8125e-06,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.990729710777573,
+        "X-state": 0.9907292765263037
+      },
+      "max_pmf_discrepancy": 1.884302997719211e-13,
+      "calibration": [
+        {
+          "horizon": 1048576,
+          "coverage": {
+            "Werner": 0.6881385862528194,
+            "X-state": 0.6877550301148201
+          }
+        },
+        {
+          "horizon": 2097152,
+          "coverage": {
+            "Werner": 0.903347710326629,
+            "X-state": 0.9033206024545294
+          }
+        },
+        {
+          "horizon": 4194304,
+          "coverage": {
+            "Werner": 0.990729710777573,
+            "X-state": 0.9907292765263037
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          8.117768041999852,
+          8.128205834000028,
+          8.187840666999818
+        ],
+        "X-state": [
+          31.69008579199999,
+          31.688366915999723,
+          31.9131935839996
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 8.128205834000028,
+        "X-state": 31.69008579199999
+      }
+    },
+    {
+      "p_swap": 0.9,
+      "nesting_level": 2,
+      "nodes": 5,
+      "horizon": 256,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 46,
+          "w0": 1.0,
+          "t_coh": 555.5555555555555
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 46,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.0009,
+          "amplitude_damping_rate": 0.0018,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9999972537804772,
+        "X-state": 0.9999972537804754
+      },
+      "max_pmf_discrepancy": 4.206704429243757e-17,
+      "calibration": [
+        {
+          "horizon": 256,
+          "coverage": {
+            "Werner": 0.9999972537804772,
+            "X-state": 0.9999972537804754
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.0007386669999505102,
+          0.000686750000113534,
+          0.0007270000000971777
+        ],
+        "X-state": [
+          0.0018269580004925956,
+          0.0018464590002622572,
+          0.0018875420000767917
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.0007270000000971777,
+        "X-state": 0.0018464590002622572
+      }
+    },
+    {
+      "p_swap": 0.9,
+      "nesting_level": 3,
+      "nodes": 9,
+      "horizon": 256,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 51,
+          "w0": 1.0,
+          "t_coh": 617.283950617284
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 51,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.00081,
+          "amplitude_damping_rate": 0.00162,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9995093679705261,
+        "X-state": 0.9995093679705197
+      },
+      "max_pmf_discrepancy": 6.418476861114186e-17,
+      "calibration": [
+        {
+          "horizon": 256,
+          "coverage": {
+            "Werner": 0.9995093679705261,
+            "X-state": 0.9995093679705197
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.0009680420000677259,
+          0.0011117500000636937,
+          0.001077417000033165
+        ],
+        "X-state": [
+          0.0027298329996483517,
+          0.002788208999845665,
+          0.0027103329994133674
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.001077417000033165,
+        "X-state": 0.0027298329996483517
+      }
+    },
+    {
+      "p_swap": 0.9,
+      "nesting_level": 4,
+      "nodes": 17,
+      "horizon": 512,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 57,
+          "w0": 1.0,
+          "t_coh": 685.8710562414266
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 57,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.000729,
+          "amplitude_damping_rate": 0.001458,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9998114783830805,
+        "X-state": 0.9998114783820012
+      },
+      "max_pmf_discrepancy": 1.0351962342891596e-14,
+      "calibration": [
+        {
+          "horizon": 256,
+          "coverage": {
+            "Werner": 0.9823390724307842,
+            "X-state": 0.9823390713767137
+          }
+        },
+        {
+          "horizon": 512,
+          "coverage": {
+            "Werner": 0.9998114783830805,
+            "X-state": 0.9998114783820012
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.0014174580001053982,
+          0.001419958000042243,
+          0.0013413340000170138
+        ],
+        "X-state": [
+          0.00421950000054494,
+          0.00429379099932703,
+          0.004251291999935347
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.0014174580001053982,
+        "X-state": 0.004251291999935347
+      }
+    },
+    {
+      "p_swap": 0.9,
+      "nesting_level": 5,
+      "nodes": 33,
+      "horizon": 1024,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 64,
+          "w0": 1.0,
+          "t_coh": 762.0789513793629
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 64,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.0006561,
+          "amplitude_damping_rate": 0.0013122,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9997958262411495,
+        "X-state": 0.9997958262353519
+      },
+      "max_pmf_discrepancy": 3.20572561551824e-14,
+      "calibration": [
+        {
+          "horizon": 512,
+          "coverage": {
+            "Werner": 0.9834348565283483,
+            "X-state": 0.9834348546411829
+          }
+        },
+        {
+          "horizon": 1024,
+          "coverage": {
+            "Werner": 0.9997958262411495,
+            "X-state": 0.9997958262353519
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.0021766249999473075,
+          0.0021478749999914726,
+          0.00218691600002785
+        ],
+        "X-state": [
+          0.00771608400009427,
+          0.010475625000253785,
+          0.007424790999721154
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.0021766249999473075,
+        "X-state": 0.00771608400009427
+      }
+    },
+    {
+      "p_swap": 0.9,
+      "nesting_level": 6,
+      "nodes": 65,
+      "horizon": 2048,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 71,
+          "w0": 1.0,
+          "t_coh": 846.7543904215142
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 71,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.00059049,
+          "amplitude_damping_rate": 0.00118098,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9990406440094852,
+        "X-state": 0.9990406439854885
+      },
+      "max_pmf_discrepancy": 5.5207574622961886e-14,
+      "calibration": [
+        {
+          "horizon": 1024,
+          "coverage": {
+            "Werner": 0.9655912697414606,
+            "X-state": 0.9655911771836747
+          }
+        },
+        {
+          "horizon": 2048,
+          "coverage": {
+            "Werner": 0.9990406440094852,
+            "X-state": 0.9990406439854885
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.003389666999964902,
+          0.003410332999919774,
+          0.003433374999985972
+        ],
+        "X-state": [
+          0.012997707999602426,
+          0.012888333999399038,
+          0.013726791999943089
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.003410332999919774,
+        "X-state": 0.012997707999602426
+      }
+    },
+    {
+      "p_swap": 0.9,
+      "nesting_level": 7,
+      "nodes": 129,
+      "horizon": 8192,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 79,
+          "w0": 1.0,
+          "t_coh": 940.8382115794603
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 79,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.000531441,
+          "amplitude_damping_rate": 0.001062882,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9998634217837253,
+        "X-state": 0.9998634216325389
+      },
+      "max_pmf_discrepancy": 8.105191864893335e-14,
+      "calibration": [
+        {
+          "horizon": 2048,
+          "coverage": {
+            "Werner": 0.8828726051087294,
+            "X-state": 0.8828368000630809
+          }
+        },
+        {
+          "horizon": 4096,
+          "coverage": {
+            "Werner": 0.9877493427002948,
+            "X-state": 0.9877493407896784
+          }
+        },
+        {
+          "horizon": 8192,
+          "coverage": {
+            "Werner": 0.9998634217837253,
+            "X-state": 0.9998634216325389
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.010757749999811494,
+          0.010651374999952168,
+          0.010803000000123575
+        ],
+        "X-state": [
+          0.0475851250002961,
+          0.04754787499950908,
+          0.04952316700018855
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.010757749999811494,
+        "X-state": 0.0475851250002961
+      }
+    },
+    {
+      "p_swap": 0.9,
+      "nesting_level": 8,
+      "nodes": 257,
+      "horizon": 32768,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 87,
+          "w0": 1.0,
+          "t_coh": 1045.3757906438448
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 87,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.00047829690000000005,
+          "amplitude_damping_rate": 0.0009565938000000001,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9990777227448663,
+        "X-state": 0.9990777209721261
+      },
+      "max_pmf_discrepancy": 1.4075950149385064e-13,
+      "calibration": [
+        {
+          "horizon": 8192,
+          "coverage": {
+            "Werner": 0.822348371782098,
+            "X-state": 0.8220089646184906
+          }
+        },
+        {
+          "horizon": 16384,
+          "coverage": {
+            "Werner": 0.9692129408361929,
+            "X-state": 0.9692127722502659
+          }
+        },
+        {
+          "horizon": 32768,
+          "coverage": {
+            "Werner": 0.9990777227448663,
+            "X-state": 0.9990777209721261
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.045622374999993554,
+          0.04630662499994287,
+          0.04598479099990982
+        ],
+        "X-state": [
+          0.19748133400025836,
+          0.19739770799969847,
+          0.19909187499979453
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.04598479099990982,
+        "X-state": 0.19748133400025836
+      }
+    },
+    {
+      "p_swap": 0.9,
+      "nesting_level": 9,
+      "nodes": 513,
+      "horizon": 262144,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 97,
+          "w0": 1.0,
+          "t_coh": 1161.5286562709384
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.9,
+          "cut_type": "memory_time",
+          "mt_cut": 97,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 0.0004304672100000001,
+          "amplitude_damping_rate": 0.0008609344200000002,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.9904504746498961,
+        "X-state": 0.9904504127028301
+      },
+      "max_pmf_discrepancy": 4.2743555954882426e-13,
+      "calibration": [
+        {
+          "horizon": 32768,
+          "coverage": {
+            "Werner": 0.47629832984326353,
+            "X-state": 0.4401428503323556
+          }
+        },
+        {
+          "horizon": 65536,
+          "coverage": {
+            "Werner": 0.6912002578565045,
+            "X-state": 0.6871177902908688
+          }
+        },
+        {
+          "horizon": 131072,
+          "coverage": {
+            "Werner": 0.9022517726695154,
+            "X-state": 0.9022204540652183
+          }
+        },
+        {
+          "horizon": 262144,
+          "coverage": {
+            "Werner": 0.9904504746498961,
+            "X-state": 0.9904504127028301
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          0.4827966660000129,
+          0.4730254579999382,
+          0.4740876250000383
+        ],
+        "X-state": [
+          1.8316332079994027,
+          1.826817124999252,
+          1.840549875000761
+        ]
+      },
+      "reused_x_state_environment": {
+        "python": "3.10.12 (main, Jan 21 2026, 10:26:32) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "numpy": "2.0.0",
+        "scipy": "1.14.0",
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "machine": "arm64",
+        "processor": "arm",
+        "thread_environment": {
+          "OMP_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "MKL_NUM_THREADS": null,
+          "VECLIB_MAXIMUM_THREADS": null
+        }
+      },
+      "median_seconds": {
+        "Werner": 0.4740876250000383,
+        "X-state": 1.8316332079994027
+      }
+    },
+    {
+      "p_swap": 0.2,
+      "nesting_level": 6,
+      "nodes": 65,
+      "horizon": 16777216,
+      "parameters": {
+        "Werner": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.2,
+          "cut_type": "memory_time",
+          "mt_cut": 131249,
+          "w0": 1.0,
+          "t_coh": 1562499.9999999995
+        },
+        "X-state": {
+          "protocol": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_gen": 0.1,
+          "p_swap": 0.2,
+          "cut_type": "memory_time",
+          "mt_cut": 131249,
+          "lambdas": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pauli_mode_decay_rates": 3.200000000000001e-07,
+          "amplitude_damping_rate": 6.400000000000002e-07,
+          "bell_outcomes": "all_corrected"
+        }
+      },
+      "coverage": {
+        "Werner": 0.998655916957755,
+        "X-state": 0.9986559172942728
+      },
+      "max_pmf_discrepancy": 4.9352771718465835e-17,
+      "calibration": [
+        {
+          "horizon": 8388608,
+          "coverage": {
+            "Werner": 0.9630534056032651,
+            "X-state": 0.9630534059113882
+          }
+        },
+        {
+          "horizon": 16777216,
+          "coverage": {
+            "Werner": 0.998655916957755,
+            "X-state": 0.9986559172942728
+          }
+        }
+      ],
+      "samples_seconds": {
+        "Werner": [
+          24.345993792000172,
+          25.50347899999997,
+          24.898762541999986
+        ],
+        "X-state": [
+          89.40808974999982,
+          90.99515474999998,
+          93.45574541699989
+        ]
+      },
+      "median_seconds": {
+        "Werner": 24.898762541999986,
+        "X-state": 90.99515474999998
+      }
+    }
+  ],
+  "pending_records": []
+}

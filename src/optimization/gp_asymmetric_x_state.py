@@ -181,6 +181,12 @@ def physical_metrics(pmf, states) -> dict:
     if coverage <= 0:
         return dict(coverage=coverage, mean_time=None, key_rate=None)
     average = np.sum(pmf[:, None] * states, axis=0) / coverage
+    mean = float(get_mean_waiting_time(pmf, extrapolation=False))
+    return pooled_metrics(average, mean, coverage)
+
+
+def pooled_metrics(average, mean, coverage):
+    """BB84 diagnostics for the pooled delivery state and mean time in bins."""
     e_x, e_z = (float(x) for x in np.clip((1 - average[[4, 3]]) / 2, 0, 1))
 
     def entropy(value):
@@ -189,8 +195,6 @@ def physical_metrics(pmf, states) -> dict:
         )
 
     fraction = max(0.0, 1 - entropy(e_x) - entropy(e_z))
-    # No fitted tail. This finite-horizon estimate must converge as T grows.
-    mean = float(get_mean_waiting_time(pmf, extrapolation=False))
     metrics = dict(
         coverage=coverage, mean_time=mean, generation_rate=1 / mean,
         fidelity=float((1 + average[3] + average[4] - average[5]) / 4),
@@ -211,9 +215,13 @@ def metrics_converged(previous, current, policy: NumericalPolicy) -> bool:
     if any(abs(previous[key] - current[key]) > policy.metric_atol
            for key in ("e_x", "e_z", "fidelity", "secret_fraction")):
         return False
-    return abs(previous["key_rate"] - current["key_rate"]) <= (
-        policy.rate_atol + policy.rate_rtol * abs(current["key_rate"])
-    )
+    rates = ["key_rate"]
+    if "negativity_per_second" in current:
+        if abs(previous["negativity"] - current["negativity"]) > policy.metric_atol:
+            return False
+        rates.append("negativity_per_second")
+    return all(abs(previous[key] - current[key]) <= policy.rate_atol + policy.rate_rtol * abs(current[key])
+               for key in rates)
 
 
 class EvaluationBudgetReached(Exception):
@@ -221,6 +229,13 @@ class EvaluationBudgetReached(Exception):
 
 
 class JointEvaluator:
+    decode_protocol = staticmethod(decode_protocol)
+    score_field = "key_rate"
+
+    def evaluate_metrics(self, params):
+        pmf, states = self.simulator.asymmetric_heterogeneous_protocol(params, self.scenario.nodes - 1)
+        return physical_metrics(pmf, states)
+
     def __init__(self, scenario: Scenario, policy: NumericalPolicy, output_dir: Path,
                  *, max_dists=1, cutoffs=(1, 10, 100), seed=42, initial_points=20,
                  max_horizon=2**20, max_evaluations=None, retry_errors=False,
@@ -257,15 +272,25 @@ class JointEvaluator:
             versions=dict(python=platform.python_version(), numpy=np.__version__,
                           scipy=scipy.__version__, sklearn=sklearn.__version__, skopt=skopt.__version__),
         )
+        if self.score_field != "key_rate":
+            identity["objective"] = self.score_field
         if free_cutoff_bounds is not None:
             identity["free_cutoff_bounds"] = list(free_cutoff_bounds)
         metadata_path = self.output_dir / "settings.json"
         if metadata_path.exists():
             saved = json.loads(metadata_path.read_text())
-            if (free_cutoff_bounds is None and 0 not in self.cutoffs
-                    and saved.get("physics_digest") == LEGACY_GRID_DIGEST
+            previous_digest = saved.get("physics_digest")
+            legacy_grid = (free_cutoff_bounds is None and 0 not in self.cutoffs
+                           and previous_digest == LEGACY_GRID_DIGEST)
+            previous_skr = previous_digest == "19812ec8db744e2811a5a7578dc41b4bd777426c7e53c92e9c999ca9348422a9"
+            if (self.score_field == "key_rate" and (legacy_grid or previous_skr)
                     and physics_digest(include_driver=False) == LEGACY_GRID_DEPENDENCIES):
-                identity["physics_digest"] = LEGACY_GRID_DIGEST
+                identity["physics_digest"] = previous_digest
+            # The decoder hook preserves the default decoder and its observations.
+            if (type(self).decode_protocol is decode_protocol
+                    and previous_digest == "58854fe0d1b01bcfceeabd423510258ee77ad921a43a44587a3615b2ea91e3ef"
+                    and physics_digest(include_driver=False) == "d78adc5de06447fb09fbb2b378f6d6cfcd9b7c1268897ccd514d5db8599cff74"):
+                identity["physics_digest"] = previous_digest
             if saved != dict(identity, fingerprint=stable_id(identity)):
                 raise ValueError(f"Incompatible checkpoint settings in {self.output_dir}; use a new directory")
         else:
@@ -315,6 +340,7 @@ class JointEvaluator:
             cutoff=cutoff, attempts=[], seconds=0.0,
         )
         record.update(status="running", key_rate=None)
+        record[self.score_field] = None
         record.pop("error", None)
         attempts = record["attempts"]
         horizon = self.policy.initial_horizon or 2**int(math.ceil(math.log2(
@@ -327,22 +353,19 @@ class JointEvaluator:
         try:
             while True:
                 params = dict(self.parameters, protocol=tuple(protocol), t_trunc=horizon,
-                              mt_cut=NO_CUTOFF if cutoff is None else int(cutoff))
+                              mt_cut=NO_CUTOFF if cutoff is None else cutoff)
                 started = time.perf_counter()
-                pmf, states = self.simulator.asymmetric_heterogeneous_protocol(
-                    params, self.scenario.nodes - 1
-                )
-                metrics = physical_metrics(pmf, states)
+                metrics = self.evaluate_metrics(params)
                 record["seconds"] += time.perf_counter() - started
                 prior_metrics = attempts[-1]["metrics"] if attempts else None
                 attempts.append(dict(horizon=horizon, metrics=metrics))
                 record.update(horizon=horizon, metrics=metrics)
                 if metrics_converged(prior_metrics, metrics, self.policy):
                     record.update(status="complete", key_rate=metrics["key_rate"])
+                    record[self.score_field] = metrics[self.score_field]
                 elif horizon >= self.max_horizon:
                     record["status"] = "horizon_limited"
                 self.save(record)
-                del pmf, states
                 if record["status"] != "running":
                     break
                 horizon = min(horizon * 2, self.max_horizon)
@@ -359,6 +382,7 @@ class JointEvaluator:
         estimator = cook_estimator("GP", space=Space(dimensions), random_state=self.seed, noise=1e-10)
         return Optimizer(
             dimensions, base_estimator=estimator, n_initial_points=self.initial_points,
+            model_queue_size=1,
             acq_func="LCB", acq_func_kwargs={"kappa": 1.96},
             acq_optimizer="sampling", acq_optimizer_kwargs={"n_points": 2048},
             random_state=self.seed,
@@ -407,7 +431,7 @@ class JointEvaluator:
             finite = self.records[step["finite_task"]]
             finite = self.evaluate(finite["protocol"], finite["cutoff"])
             if finite["status"] == "complete":
-                recovery = dict(step, kind="recovery", objective=-finite["key_rate"])
+                recovery = dict(step, kind="recovery", objective=-finite[self.score_field])
                 self.history.append(recovery)
                 atomic_json(self.output_dir / "gp_history.json", self.history)
                 optimizer.tell(step["point"], recovery["objective"])
@@ -419,10 +443,10 @@ class JointEvaluator:
             self.evaluate(baseline["protocol"], None)
         for index in range(proposals, shots):
             point = self._proposal(optimizer, fallback, index)
-            protocol = decode_protocol(point, self.scenario.nodes, self.max_dists, self.seed)
+            protocol = self.decode_protocol(point, self.scenario.nodes, self.max_dists, self.seed)
             finite = self.evaluate(protocol, self._decode_cutoff(point[4]))
             baseline = self.evaluate(protocol, None)
-            objective = -finite["key_rate"] if finite["status"] == "complete" else None
+            objective = -finite[self.score_field] if finite["status"] == "complete" else None
             self.history.append(dict(
                 point=point, finite_task=finite["task_id"], baseline_task=baseline["task_id"],
                 objective=objective,
@@ -432,7 +456,7 @@ class JointEvaluator:
                 optimizer.tell(point, objective)
             fallback = objective is None
             LOG.info("GP proposal %d/%d: finite=%s no-cutoff=%s", index + 1, shots,
-                     finite["key_rate"], baseline["key_rate"])
+                     finite[self.score_field], baseline[self.score_field])
 
     def run_brute_force(self):
         for protocol in get_asym_protocol_space(self.scenario.nodes, self.max_dists):
@@ -443,13 +467,13 @@ class JointEvaluator:
         def group(task_ids, expected):
             rows = [self.records[key] for key in sorted(set(task_ids)) if key in self.records]
             completed = [row for row in rows if row["status"] == "complete"]
-            best = max(completed, key=lambda row: row["key_rate"], default=None)
+            best = max(completed, key=lambda row: row[self.score_field], default=None)
             return dict(
                 expected=expected, evaluated=len(rows), complete=len(completed),
                 unresolved=len(rows) - len(completed),
                 search_complete=len(completed) == expected,
                 best=None if best is None else {key: best[key] for key in
-                    ("task_id", "protocol", "cutoff", "key_rate", "horizon", "metrics")},
+                    ("task_id", "protocol", "cutoff", "key_rate", self.score_field, "horizon", "metrics")},
             )
 
         finite_ids = {step["finite_task"] for step in self.history}
@@ -465,6 +489,8 @@ class JointEvaluator:
             gp_finite=group(finite_ids, len(finite_ids)),
             gp_no_cutoff=group(baseline_ids, len(baseline_ids)),
         )
+        if self.score_field != "key_rate":
+            summary["objective"] = self.score_field
         summary["gp"]["search_complete"] &= proposals >= shots
         if optimizer in ("bf", "both"):
             protocols = get_asym_protocol_space(self.scenario.nodes, self.max_dists)
@@ -479,10 +505,10 @@ class JointEvaluator:
             summary["comparison"] = dict(
                 reference_complete=reference_complete,
                 same_cutoff_space=same_cutoff_space,
-                gp_to_bf_ratio=(best_gp["key_rate"] / best_bf["key_rate"]
+                gp_to_bf_ratio=(best_gp[self.score_field] / best_bf[self.score_field]
                                 if same_cutoff_space and reference_complete and best_gp and best_bf
-                                and best_bf["key_rate"] > 0 else None),
-                absolute_gap=(best_bf["key_rate"] - best_gp["key_rate"]
+                                and best_bf[self.score_field] > 0 else None),
+                absolute_gap=(best_bf[self.score_field] - best_gp[self.score_field]
                               if same_cutoff_space and reference_complete and best_gp and best_bf else None),
                 scope="all swap trees and per-vertex distillations on the configured cutoff grid",
             )

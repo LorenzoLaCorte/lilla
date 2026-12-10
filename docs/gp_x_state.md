@@ -241,3 +241,32 @@ deferred; the current search and exhaustive reference use only the shared grid.
 Document the communication convention in lilla-overleaf before the real-X
 swapping subsection, and update the efficient derivation's zero-communication
 assumptions. The external manuscript is not modified by these scripts.
+
+### Trapped-ion reference
+
+Run `python -m src.scripts.gp_trapped_ion` for four 10-km spans. The runner
+enumerates 640 schedules on nine finite cutoffs (10 ms to 10 s by default) and
+no cutoff, then runs grid and free BO with 500 proposals each, seed 42.
+The free search includes a zero-cutoff probe. Progress, restartable checkpoints
+and separate summaries are under `results/x_state_gp/trapped-ion-10km/`.
+A tied zero key rate does not identify a preferable schedule. Horizon-limited
+evaluations are excluded. Increase `--max-horizon` to retry those tails.
+
+The source uses the 2.5% excitation point in Liu et al., Fig. 3
+(https://doi.org/10.1038/s41586-026-10177-4): 0.327 heralded pairs/s,
+outcome fidelities 0.923 and 0.910. We assume equally likely heralds,
+physical correction to Phi+, and isotropic residual Bell errors. The measured
+rate already includes optical loss. The default effective 5-ms bin gives
+p_gen = 0.001635 and preserves the mean generation time. It is a numerical
+discretization, not a measured attempt duration. Classical communication
+uses 50 microseconds per span rounded up to a bin per operation. For a
+finer discretization, set `--bin-ms` and use a distinct output directory.
+
+The node model approximates the 1.16-s metastable lifetime by amplitude
+damping to the qubit ground state. The observed two-ion XX coherence time
+of 0.550 s at 17% excitation gives an inferred single-node T2 of 1.10 s
+under independent, equal exponential decay. Swapping is deterministic.
+We model the 0.95 local Bell-measurement fidelity of Krutyanskiy et al.
+(https://doi.org/10.1103/PhysRevLett.130.213601) as a correct Bell label with
+probability 0.95 and equiprobable Pauli miscorrections otherwise. Local
+distillation gates remain ideal, with the intrinsic DEJMPS acceptance probability.
