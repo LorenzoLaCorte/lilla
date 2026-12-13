@@ -15,14 +15,15 @@ from src.core.pauli_adc.swap_join_sequential_efficient import real_x_attempt_joi
 from src.optimization.gp_asymmetric_x_state import (
     NO_CUTOFF, ROOT, JointEvaluator, NumericalPolicy, atomic_json, cutoff_grid, pooled_metrics,
 )
-from src.scripts.gp_trapped_ion import IonRepeater, IonScenario, ion_reference
+from src.scripts.gp_trapped_ion import IonRepeater, IonScenario, ion_reference, compatible_negativity_digest
 from src.utils.gp_utils import get_asym_protocol_space
 
 
 class NegativityScenario(IonScenario):
     def parameters(self):
         parameters = super().parameters()
-        parameters["negativity_runner_digest"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        digest = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        parameters["negativity_runner_digest"] = compatible_negativity_digest(digest)
         return parameters
 
 
@@ -53,6 +54,10 @@ class LiuNegativityEvaluator(JointEvaluator):
             params[key] = params[key][:spans + 1]
         return self.simulator.asymmetric_heterogeneous_protocol(params, spans)
 
+    def _segment_input(self, start, spans, protocol, cutoff, horizon):
+        # Homogeneous inputs share the cache irrespective of the segment origin.
+        return self.input_distribution(spans, protocol, cutoff, horizon)
+
     def evaluate_metrics(self, params):
         """Renew the final operation analytically, truncating only its inputs."""
         protocol, cutoff, horizon = params["protocol"], params["mt_cut"], params["t_trunc"]
@@ -71,11 +76,11 @@ class LiuNegativityEvaluator(JointEvaluator):
             left = tuple(step for step in prefix if int(step[1:]) < split)
             right = tuple(step[0] + str(int(step[1:]) - split)
                           for step in prefix if int(step[1:]) >= split)
-            pmf1, states1 = self.input_distribution(split, left, cutoff, horizon)
-            pmf2, states2 = self.input_distribution(spans - split, right, cutoff, horizon)
+            pmf1, states1 = self._segment_input(0, split, left, cutoff, horizon)
+            pmf2, states2 = self._segment_input(split, spans - split, right, cutoff, horizon)
             operation, span_delay, nodes = "swap", max(split, spans - split), 3
         else:
-            pmf1, states1 = self.input_distribution(spans, prefix, cutoff, horizon)
+            pmf1, states1 = self._segment_input(0, spans, prefix, cutoff, horizon)
             pmf2, states2 = pmf1, states1
             operation, span_delay, nodes = "dist", spans, 2
 

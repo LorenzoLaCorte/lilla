@@ -39,10 +39,10 @@ def memory_regimes():
     }
 
 
-def evaluate_regime(name, scenario, args, protocols):
-    run = ProtocolEvaluator(
-        scenario, NumericalPolicy(), args.output_dir / name,
-        max_dists=args.beta, cutoffs=(0,), max_horizon=args.max_horizon, retry_errors=True,
+def evaluate_protocols(name, scenario, output, beta, max_horizon, protocols, *, evaluator=ProtocolEvaluator):
+    run = evaluator(
+        scenario, NumericalPolicy(), output,
+        max_dists=beta, cutoffs=(0,), max_horizon=max_horizon, retry_errors=True,
     )
     rows = {}
     try:
@@ -60,8 +60,14 @@ def evaluate_regime(name, scenario, args, protocols):
             if index % 100 == 0 or index == len(protocols):
                 print(f"{name}: checked {index}/{len(protocols)} protocols", flush=True)
     finally:
-        run.input_distribution.cache_clear()
+        if hasattr(run, "input_distribution"):
+            run.input_distribution.cache_clear()
+    return rows
 
+
+def evaluate_regime(name, scenario, args, protocols):
+    rows = evaluate_protocols(name, scenario, args.output_dir / name,
+                              args.beta, args.max_horizon, protocols)
     completed = {tree: row for tree, row in rows.items() if row["status"] == "complete"}
     best = max(completed, key=lambda tree: completed[tree]["skr_bps"], default=None)
     relaxation_rate = scenario.amplitude_damping_rate

@@ -138,12 +138,21 @@ def deterministic_output(efficient):
 
 
 def sample_statistics(elapsed, moments):
-    means, errors = [], []
-    for values in moments.T:
-        first = np.bincount(elapsed, weights=values, minlength=HORIZON)[:HORIZON] / TRIALS
-        second = np.bincount(elapsed, weights=values**2, minlength=HORIZON)[:HORIZON] / TRIALS
-        means.append(first)
-        errors.append(np.sqrt(np.maximum(second - first**2, 0) / (TRIALS - 1)))
+    counts = np.bincount(elapsed, minlength=HORIZON)[:HORIZON]
+    delivery = counts / TRIALS
+    means = [delivery]
+    errors = [np.sqrt(delivery * (1 - delivery) / (TRIALS - 1))]
+    for index in (4, 3):  # XX, ZZ
+        values = (1 - moments[:, index]) / 2
+        first = np.bincount(elapsed, weights=values, minlength=HORIZON)[:HORIZON]
+        second = np.bincount(elapsed, weights=values**2, minlength=HORIZON)[:HORIZON]
+        observed = counts > 0
+        mean = np.divide(first, counts, out=np.full(HORIZON, np.nan), where=observed)
+        variance = np.divide(second, counts, out=np.full(HORIZON, np.nan), where=observed) - mean**2
+        error = np.sqrt(np.divide(np.maximum(variance, 0), counts - 1,
+                                  out=np.full(HORIZON, np.nan), where=counts > 1))
+        means.append(mean)
+        errors.append(error)
     return np.array(means).T, np.array(errors).T
 
 
@@ -154,20 +163,21 @@ def plot(exact, means, errors, output):
                          "legend.fontsize": 7.5, "pdf.fonttype": 42}):
         fig, axes = plt.subplots(2, 1, sharex=True, figsize=(3.45, 3.35))
         for ax, series in zip(axes, (((0, "#263741", None),),
-                                     ((3, "#007180", r"$ZZ$"), (4, "#a24a14", r"$XX$")))):
+                                     ((1, "#a24a14", r"$e_X$"), (2, "#007180", r"$e_Z$")))):
             for index, color, label in series:
                 ax.plot(bins, exact[bins, index], color=color, linewidth=1.15, label=label)
-                ax.errorbar(shown, means[shown, index], yerr=1.96 * errors[shown, index],
+                observed = shown[np.isfinite(errors[shown, index])]
+                ax.errorbar(observed, means[observed, index], yerr=1.96 * errors[observed, index],
                             fmt="o", color=color, markersize=2.4, markerfacecolor="white",
                             markeredgewidth=0.65, elinewidth=0.6, zorder=3)
             ax.spines[["top", "right"]].set_visible(False)
             ax.set_axisbelow(True)
             ax.grid(axis="y", alpha=0.2)
-            ax.set_ylim(bottom=0)
+        axes[0].set_ylim(bottom=0)
         axes[0].set_ylabel("Delivery probability")
-        axes[1].set_ylabel("Weighted moment")
+        axes[1].set_ylabel("Basis error probability")
         axes[1].set(xlabel="Delivery time (bins)", xlim=(1, PLOT_END))
-        axes[1].legend(loc="upper right", frameon=False)
+        axes[1].legend(loc="center right", frameon=False)
         for ax, label in zip(axes, ("a", "b")):
             ax.text(0, 1.03, label, transform=ax.transAxes, fontweight="bold", va="bottom")
         fig.legend(handles=[Line2D([], [], color="#263741", label="Deterministic"),
@@ -190,9 +200,16 @@ def main():
     means, errors = sample_statistics(elapsed, moments)
     print(f"Retained delivery probability: deterministic {exact[:, 0].sum():.6f}, "
           f"Monte Carlo {means[:, 0].sum():.6f}")
-    print(f"Maximum Monte Carlo difference per coordinate: {np.max(np.abs(exact - means), axis=0)}")
+    # The earliest delivery needs one generation bin, then both heralding delays.
+    first_delivery = 1 + SWAP_DELAY + DISTILL_DELAY
+    delivery = exact[:, 0]
+    valid = (np.arange(HORIZON) >= first_delivery) & (delivery > 0)
+    conditional = np.divide(exact[:, [4, 3]], delivery[:, None],
+                            out=np.full((HORIZON, 2), np.nan), where=valid[:, None])
+    metrics = np.column_stack((delivery, (1 - conditional) / 2))
+    print(f"Maximum per-bin delivery probability difference: {np.max(np.abs(delivery - means[:, 0])):.3g}")
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    plot(exact, means, errors, args.output_dir / "validation.pdf")
+    plot(metrics, means, errors, args.output_dir / "validation.pdf")
 
 
 if __name__ == "__main__":

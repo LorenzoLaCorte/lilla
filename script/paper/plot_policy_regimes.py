@@ -115,6 +115,12 @@ def plot(path, directory, hardware, objective, *, cutoff_audit=None, comparisons
         colorbar_label = "BBM92 secret-key rate (bits/s)"
     memory_rows = read_sweep(directory / "memory/sweep.csv", memory)
     rate_rows = read_sweep(directory / "sweep.csv", rate)
+    for rows, study, followup in (
+        (memory_rows, memory, directory / "memory/followup.csv"),
+        (rate_rows, rate, directory / "followup.csv"),
+    ):
+        if followup.is_file():
+            rows.extend(read_sweep(followup, study))
     if cutoff_audit is not None:
         audit_rows = read_sweep(cutoff_audit, memory)
         memory_rows.extend(audit_rows)

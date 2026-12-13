@@ -20,7 +20,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT)
     parser.add_argument("--workers", type=int, default=2)
-    parser.add_argument("--gp-shots", type=int, default=100,
+    parser.add_argument("--gp-shots", type=int, default=300,
                         help="total Bayesian proposals per hardware point, including saved proposals")
     parser.add_argument("--max-horizon", type=int, default=2**18, help="input horizon cap in 5-ms bins")
     parser.add_argument("--plan", action="store_true", help="print the configuration without evaluating schedules")

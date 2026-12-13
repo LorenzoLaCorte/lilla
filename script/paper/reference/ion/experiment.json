@@ -117,6 +117,6 @@
   "alpha_and_rate_independent": true,
   "elementary_span_km": 10,
   "max_input_horizon_bins": 262144,
-  "search_proposals_per_point": 100,
+  "search_proposals_per_point": 300,
   "objective": "negativity"
 }
