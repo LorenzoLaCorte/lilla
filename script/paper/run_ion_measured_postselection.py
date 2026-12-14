@@ -55,20 +55,20 @@ def measured_source(point, schedule):
     return MeasuredSource(**parameters, measured_fidelity=measured_fidelity, schedule=schedule)
 
 
-def evaluate_schedule(job):
+def evaluate_schedule(job, *, max_dists=0, progress_every=0, evaluator_class=ScheduledEvaluator):
     point, schedule, trees, cutoffs, output, horizon = job
     logging.disable(logging.WARNING)
     alpha, rate, measured_fidelity = point
     scenario = measured_source(point, schedule)
     checkpoint = output / "checkpoints" / f"alpha-{alpha:g}" / "-".join(schedule)
-    evaluator = ScheduledEvaluator(
-        scenario, NumericalPolicy(), checkpoint, max_dists=0,
+    evaluator = evaluator_class(
+        scenario, NumericalPolicy(), checkpoint, max_dists=max_dists,
         cutoffs=tuple(c for c in cutoffs if c is not None) or (0,),
         max_horizon=horizon, retry_errors=True,
     )
     rows = []
     try:
-        for cutoff, tree in product(cutoffs, trees):
+        for index, (cutoff, tree) in enumerate(product(cutoffs, trees), 1):
             record = evaluator.evaluate(tree, cutoff)
             row = dict(alpha=alpha, herald_rate=rate, p_gen=scenario.p_gen, measured_fidelity=measured_fidelity,
                        B=schedule[0], C=schedule[1], D=schedule[2], tree=json.dumps(tree),
@@ -76,10 +76,13 @@ def evaluate_schedule(job):
                        status=record["status"], horizon=record.get("horizon"), error=record.get("error"))
             if record["status"] == "complete":
                 metrics = record["metrics"]
-                row.update(mean_seconds=metrics["mean_time"] * scenario.bin_seconds, **{
+                mean_seconds = metrics["mean_time"] * scenario.bin_seconds
+                row.update(mean_seconds=mean_seconds, delivery_rate_per_second=1 / mean_seconds, **{
                     key: metrics[key] for key in (METRIC, "negativity", "fidelity", "key_rate_bps", "e_x", "e_z")
                 })
             rows.append(row)
+            if progress_every and index % progress_every == 0:
+                print(f"{'/'.join(schedule)}: {index:,}/{len(cutoffs) * len(trees):,} checked", flush=True)
     finally:
         evaluator.input_distribution.cache_clear()
     return rows

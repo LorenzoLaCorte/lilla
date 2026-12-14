@@ -113,6 +113,8 @@ def plot(path, directory, hardware, objective, *, cutoff_audit=None, comparisons
     _, metric, colorbar_label = metric_specs(rate)[0]
     if objective == "skr":
         colorbar_label = "BBM92 secret-key rate (bits/s)"
+    if objective == "negativity":
+        colorbar_label = r"Negativity of the average delivered state per second ($\mathrm{s}^{-1}$)"
     memory_rows = read_sweep(directory / "memory/sweep.csv", memory)
     rate_rows = read_sweep(directory / "sweep.csv", rate)
     for rows, study, followup in (
@@ -141,7 +143,8 @@ def plot(path, directory, hardware, objective, *, cutoff_audit=None, comparisons
 
     with mpl.rc_context({"font.size": 8, "pdf.fonttype": 42, "hatch.linewidth": .45}):
         figure = Figure(figsize=(6, 3.84), layout="constrained")
-        grid = figure.add_gridspec(3, 2, height_ratios=[14, 1, 2.6])
+        widths = [len({multiplier for _, multiplier in panel}) for panel in panels]
+        grid = figure.add_gridspec(3, 2, height_ratios=[14, 1, 2.6], width_ratios=widths)
         for index, (cells, panel) in enumerate(zip(panels, winners)):
             render_panel(figure.add_subplot(grid[0, index]), cells, panel, metric, palette, norm,
                          "ab"[index], memory=index == 0, alpha_axis=alpha_axis)
@@ -160,7 +163,7 @@ def plot(path, directory, hardware, objective, *, cutoff_audit=None, comparisons
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ion-sweep", type=Path, default=REFERENCE / "ion")
+    parser.add_argument("--ion-sweep", type=Path, default=REFERENCE / "ion-calibrated")
     parser.add_argument("--metropolitan-sweep", type=Path, default=REFERENCE / "metropolitan")
     parser.add_argument("--output-dir", type=Path, default=FIGURES)
     args = parser.parse_args()

@@ -23,6 +23,7 @@ Run the commands below from the repository root. [`script/paper/`](script/paper)
 ```sh
 python -m script.paper.plot_chain_runtime
 python -m script.paper.plot_policy_regimes
+python -m script.paper.plot_ion_postselection
 python -m script.paper.plot_purification
 python -m script.paper.plot_validation
 ```
@@ -33,13 +34,14 @@ Each command accepts `--output-dir`. The defaults produce these PDFs in `results
 | --- | --- | --- |
 | `fig:chain-runtime` | `computation_time.pdf` | [Saved timing samples](script/paper/reference/runtime/computation_time.csv) |
 | `fig:metro-regimes` | `metropolitan-policy-regimes.pdf` | [300-proposal memory and generation sweeps and matched-cutoff audit](script/paper/reference/metropolitan) |
-| `fig:ion-regimes` | `ion-policy-regimes.pdf` | [300-proposal sweeps and α = 0.15 follow-up](script/paper/reference/ion) |
+| `fig:ion-postselection` | `ion-postselection.pdf` | [Five swap trees, 27 schedules and ten cutoff choices](script/paper/reference/ion-calibrated/swap-only.csv) |
+| `fig:ion-regimes` | `ion-policy-regimes.pdf` | [Calibrated grid with 300 proposals per setting](script/paper/reference/ion-calibrated) |
 | `fig:purification` | `purification-comparison.pdf` | One-round analytical comparison at input Bell fidelity 0.75 |
 | `fig:validation` | `validation.pdf` | Heterogeneous three-node swap–distill protocol, dense-state Monte Carlo with 250,000 trials and seed 18742 |
 
 The policy plotter also exports the best converged result for each intervention class at every hardware point. The runtime plot reproduces the original measurements from CSV. The validation script recomputes the deterministic and Monte Carlo results and prints their numerical differences. The protocol diagrams (`fig:binary_tree_notation` and `fig:metro-scaling-search`) are TikZ figures in the manuscript TeX.
 
-The current purification PDF and the migrated script show DEJMPS, the unrotated check and Werner BBPSSW. The manuscript caption also describes an ideal reordered curve, which is absent from the current PDF.
+The current purification PDF and the migrated script show DEJMPS, the unrotated check and Werner BBPSSW.
 
 ### Rerun the numerical studies
 
@@ -48,6 +50,7 @@ python -m script.paper.benchmark_scaling --max-horizon 16777216
 python -m script.paper.run_metropolitan_damping --beta 2
 python -m script.paper.run_metropolitan_interplay_40km --gp-shots 300
 python -m script.paper.run_trapped_ion_single_photon --gp-shots 300
+python -m script.paper.run_ion_stage_a_star
 ```
 
 | Study | Design and outputs |
@@ -55,7 +58,7 @@ python -m script.paper.run_trapped_ion_single_photon --gp-shots 300
 | Runtime | Median of three evaluations per backend at each covered nested chain size. Swap probabilities are 0.2, 0.5 and 0.9, and both backends use a common horizon covering at least 99% of the delivery probability. See the [original measurements and settings](script/paper/reference/runtime/computation_time.json) for the actual covered cases. Fresh wall-clock measurements depend on the machine. CSV and JSON go to `results/paper/runtime/`. |
 | Fixed transverse lifetime | Four 10-km optimistic links, 50 µs slots, no cutoff, and \(T_2=1.71\) s in both regimes. With damping, \(T_1=2.4\) s. The run enumerates 10,935 trees per regime, with up to two distillation rounds per vertex. It exports `candidates.csv`, `winners.csv` and `matched-protocols.csv` under `results/paper/damping/`. The [matched protocol rows](script/paper/reference/damping/matched-protocols.csv) supply the rates, mean delivery times and secret fractions in `tab:metro-scaling`. The [winners](script/paper/reference/damping/winners.csv) give the two trees in `fig:metro-scaling-search`. |
 | Optimistic policy regimes | Four 10-km links and 50 µs slots. The two panels vary lifetimes and generation separately at eight source fidelities (0.85 through 0.99) and multipliers 1, 4, 16, 64 and 256. The objective is BBM92 secret-key rate and the search allows one DEJMPS round per vertex. The driver writes `sweep.csv`, `memory/sweep.csv`, winner summaries and the matched-cutoff audit under `results/paper/metropolitan/`. The audit checks all no-cutoff trees at the 1× and 4× lifetime settings and refines cutoffs for leading trees. |
-| Trapped-ion policy regimes | Four 10-km links and 5 ms bins. The Liu single-photon source sets \(F_0=1-\alpha\), with \(\alpha\) running from 0.01 to 0.15 in steps of 0.02. The lifetime and generation panels use multipliers 1, 4, 16, 64 and 256, with a reference generation rate of 0.327 per second per span. The objective is negativity of the average delivered state divided by mean delivery time. The driver exports the two sweeps, winner summaries, model settings and [the stage trace at \(\alpha=0.025\)](script/paper/reference/ion/stage-trace.csv) under `results/paper/ion/`. |
+| Trapped-ion policy regimes | Four 10-km links and 5 ms bins. The Liu source uses fixed isotropic residual noise calibrated to \(F_0=0.8511\) at \(\alpha=0.10\). The original excitation grid still runs from 0.01 to 0.15 in steps of 0.02. The new reference heralding rate is 1.309 per second per span. Lifetime multipliers are 1, 4, 16, 64 and 256. Generation multipliers stop at 64 because 256 would exceed unit probability per bin. The original Bayesian tree and readiness-cutoff search maximizes delivered negativity per second with all Bell outcomes accepted. Results, including the stage trace at \(\alpha=0.10\), go to `results/paper/ion-measured-reference-10pct/`. |
 
 The three hardware drivers support `--plan` to print their configurations without evaluating protocols. Full runs can take substantial time and memory. Reuse the same output directory and parameters to continue a checkpointed run. For a fresh comparison, choose a new output directory. Use `--max-level 2 --p-swap 0.9` for a short timing check.
 
@@ -65,15 +68,15 @@ To render the results of a fresh run, pass the new CSV and sweep directories to 
 python -m script.paper.plot_chain_runtime results/paper/runtime/computation_time.csv --output-dir results/paper/rerun-figures
 python -m script.paper.plot_policy_regimes \
   --metropolitan-sweep results/paper/metropolitan \
-  --ion-sweep results/paper/ion \
+  --ion-sweep results/paper/ion-measured-reference-10pct \
   --output-dir results/paper/rerun-figures
 ```
 
 ### Reference data provenance
 
-The fixed-lifetime table uses the saved `metropolitan-damping-40km-50us-deterministic-beta2` export. The optimistic heatmap uses `metropolitan-interplay-40km-50us-deterministic-300shots`, including refinement candidates. These exports originated in the manuscript checkout’s `build/` directory. The ion heatmap and stage trace use the completed checkpointed run in `results/paper/ion-300shots/`. Its [strategy comparisons](script/paper/reference/ion/strategy-comparisons.csv) record the best converged score in each intervention class. The saved [matched controls](script/paper/reference/matched-controls.json) record supplementary spot checks from `policy-matched-controls-300shots`. The [runtime checkpoint](script/paper/reference/runtime/computation_time.json) originated in the code checkout’s historical benchmark directory and includes environment and per-case parameters.
+The fixed-lifetime table uses the saved `metropolitan-damping-40km-50us-deterministic-beta2` export. The optimistic heatmap uses `metropolitan-interplay-40km-50us-deterministic-300shots`, including refinement candidates. These exports originated in the manuscript checkout’s `build/` directory. The calibrated ion heatmap uses the two sweep CSVs from `results/paper/ion-measured-reference-10pct/`. The postselection figure uses `results/paper/ion-stage-a-star/schedules.csv`. Pass that path to `plot_ion_postselection --source` to plot a new run. The earlier 2.5% reference and its follow-up below use a different source model. The saved [matched controls](script/paper/reference/matched-controls.json) record supplementary spot checks from `policy-matched-controls-300shots`. The [runtime checkpoint](script/paper/reference/runtime/computation_time.json) originated in the code checkout’s historical benchmark directory and includes environment and per-case parameters.
 
-### Trapped-ion follow-up at α = 0.15
+### Historical trapped-ion follow-up at α = 0.15
 
 ```sh
 python -m script.paper.audit_ion_alpha_015
@@ -91,6 +94,39 @@ The first command transfers DEJMPS trees between all nine distinct hardware poin
 - [`src/core/`](src/core) contains the deterministic evaluator, state backends and retry solver.
 - [`docs/gp_x_state.md`](docs/gp_x_state.md) describes the general joint protocol and cutoff search.
 - The development checkout keeps earlier QCNC outputs, exploratory drivers, and previous results under the ignored `backup/` directory. `backup/README.md` preserves the earlier commands and directory layout.
+
+## Stage A* on all swap-only trees
+
+Run `python -m script.paper.run_ion_stage_a_star --workers 6` for the 10% excitation point.
+The study combines five trees with all 27 site schedules and ten global cutoff
+choices (15 to 55 ms in 5-ms steps and unrestricted waiting). It writes
+`schedules.csv`, `summary.json`, settings and checkpoints under
+`results/paper/ion-stage-a-star/`. Rerun in the same directory to resume.
+Use `--plan` to inspect the configuration or `--max-horizon` to raise the
+default cap of 1,048,576 bins.
+
+At a finite cutoff C, the last bin of an H-bin intermediate distribution
+holds the probability of arrival at or after H−1. A partner arriving by
+H−2−C triggers an abort for every such late arrival. All other outcomes
+involving the last bin finish outside the retained prefix because signalling
+takes at least one bin. For the final swap in an unbalanced tree, we retain
+elementary arrivals through H−2−C and charge the full late-partner probability
+to aborts. The omitted elementary probability is (1−p_gen)^(H−2−C).
+We require it to be at most 10⁻¹⁸ at both horizons used for convergence.
+Coverage here measures represented pairs including those known aborts.
+Balanced final swaps and unrestricted cases use the usual input coverage.
+
+To extend Stage A* to the union of cutoff choices attempted in both
+calibrated ion grid panels, run
+
+```sh
+python -m script.paper.run_ion_stage_a_star --grid-cutoffs --workers 6 --max-horizon 2097152
+```
+
+The hardware stays at 10% excitation. The two reference CSVs supply 1,627
+distinct finite cutoffs and unrestricted waiting. This gives 219,780 cases
+including the original Figure 6 controls. Checkpoints are grouped in batches
+of up to 32 cutoff choices in `results/paper/ion-stage-a-star-grid/`.
 
 ## Trapped-ion postselection with fixed protocols
 
