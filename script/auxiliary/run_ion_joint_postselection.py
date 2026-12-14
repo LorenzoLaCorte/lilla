@@ -11,7 +11,7 @@ from src.optimization.gp_asymmetric_x_state import NO_CUTOFF, atomic_json
 from src.scripts.run_interplay import write_csv
 from src.utils.gp_utils import get_asym_protocol_space
 
-from . import RUNS
+from script.paper import RUNS
 from .run_ion_measured_postselection import (
     CUTOFFS, OPERATING_POINTS, evaluate_schedule, measured_source, summarize_point,
 )

@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
-from . import FIGURES
+from script.paper import FIGURES
 
 
 def parity_check(fidelity, same_group_error):

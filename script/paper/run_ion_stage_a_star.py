@@ -15,9 +15,9 @@ from src.optimization.gp_asymmetric_x_state import NO_CUTOFF, NumericalPolicy, a
 from src.scripts.run_interplay import write_csv
 from src.utils.gp_utils import get_asym_protocol_space
 from . import REFERENCE, RUNS
-from .run_ion_measured_postselection import evaluate_schedule, measured_source, summarize_point
-from .run_ion_postselection import METRIC, SCHEDULES, ScheduledEvaluator, ScheduledRepeater
-from .run_ion_stage_a import CUTOFFS, POINT
+from script.auxiliary.run_ion_measured_postselection import evaluate_schedule, measured_source, summarize_point
+from script.auxiliary.run_ion_postselection import METRIC, SCHEDULES, ScheduledEvaluator, ScheduledRepeater
+from script.auxiliary.run_ion_stage_a import CUTOFFS, POINT
 
 OUTPUT = RUNS / "ion-stage-a-star"
 

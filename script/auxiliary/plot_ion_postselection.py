@@ -9,7 +9,7 @@ from pathlib import Path
 import matplotlib as mpl
 from matplotlib.figure import Figure
 
-from . import FIGURES, REFERENCE
+from script.paper import FIGURES, REFERENCE
 
 TREES = {
     ("s0", "s1", "s2"): "B → C → D",

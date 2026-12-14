@@ -15,7 +15,7 @@ from src.scripts.run_interplay import (
 )
 from src.utils.gp_utils import get_asym_protocol_space
 
-from . import REFERENCE, RUNS
+from script.paper import REFERENCE, RUNS
 
 
 GRID = {

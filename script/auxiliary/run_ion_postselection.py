@@ -15,8 +15,8 @@ from src.optimization.gp_asymmetric_x_state import NO_CUTOFF, NumericalPolicy, a
 from src.scripts.gp_trapped_ion import IonRepeater, LiuSinglePhotonScenario, liu_single_photon_reference
 from src.scripts.run_interplay import LiuSinglePhotonEvaluator, Study, grid_cells, read_sweep, select_winner, write_csv
 
-from . import REFERENCE, RUNS
-from .run_trapped_ion_single_photon import ALPHAS, MULTIPLIERS
+from script.paper import REFERENCE, RUNS
+from script.paper.run_trapped_ion_single_photon import ALPHAS, MULTIPLIERS
 
 ALL = "all_corrected"
 SCHEDULES = tuple(itertools.product((ALL, "phi_pair", "psi_pair"), repeat=3))

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from src.optimization.gp_asymmetric_x_state import NO_CUTOFF, NumericalPolicy, atomic_json
 from src.scripts.run_interplay import write_csv
-from . import RUNS
+from script.paper import RUNS
 from .run_ion_joint_postselection import POINT
 from .run_ion_measured_postselection import evaluate_schedule, measured_source, summarize_point
 from .run_ion_postselection import METRIC, SCHEDULES

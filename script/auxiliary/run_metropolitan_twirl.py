@@ -23,8 +23,8 @@ from src.utils.utility_functions import fid_to_werner, get_mean_waiting_time
 from src.scripts.run_metropolitan_scaling import ProtocolEvaluator
 from src.utils.gp_utils import get_asym_protocol_space, get_asym_protocol_space_size
 
-from . import REFERENCE, RUNS
-from .run_metropolitan_damping import REFERENCES, evaluate_protocols, memory_regimes
+from script.paper import REFERENCE, RUNS
+from script.paper.run_metropolitan_damping import REFERENCES, evaluate_protocols, memory_regimes
 
 
 BETA = 2

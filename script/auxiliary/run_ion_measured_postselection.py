@@ -15,7 +15,7 @@ from src.scripts.gp_trapped_ion import liu_single_photon_reference
 from src.scripts.run_interplay import write_csv
 from src.utils.gp_utils import get_asym_protocol_space
 
-from . import RUNS
+from script.paper import RUNS
 from .run_ion_postselection import ALL, METRIC, SCHEDULES, ScheduledEvaluator, ScheduledSource
 
 OUTPUT = RUNS / "ion-measured-postselection"
