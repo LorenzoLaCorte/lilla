@@ -1,0 +1,8 @@
+{
+  "heterogeneity/candidates.csv": "fb22f023ae1a6102de879a4203829b759e9d450596f6c0cb2e343d3a9ec08ab4",
+  "metropolitan/memory/sweep.csv": "a5f434f0006265ecf1dd3f6d4a0ecfa0cceb5205fcc16babd43620f99830a101",
+  "metropolitan/sweep.csv": "92d28d4bfb7121b0ed252932204e3e1b11648605965b931f2c6b727a3914e6a3",
+  "metropolitan/matched-cutoff-candidates.csv": "2b9d29501dee0537a82ffc7398dcf85eb288cd483ea658790de55b8436a0b990",
+  "ion-calibrated/memory/sweep.csv": "6bee70aa7437e54ae7424bcec379314404c7cfbe600ffdecf3c4dd58d383ec0b",
+  "ion-calibrated/sweep.csv": "0777a1816eb1bc9724e50f43bed39071a9d233b4e167a897cdb3a962a18ffb70"
+}

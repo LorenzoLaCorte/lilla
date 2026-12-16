@@ -6,9 +6,9 @@ from src.optimization.gp_asymmetric_x_state import NumericalPolicy
 from .replay import replay
 
 
-def evaluator(case, directory, cap):
+def evaluator(case, directory, cap, *, coverage=.99):
     run = FaultEvaluator(
-        scenarios()[case], NumericalPolicy(initial_horizon=2**18), directory,
+        scenarios()[case], NumericalPolicy(coverage=coverage, initial_horizon=2**18), directory,
         max_dists=2, cutoffs=(0,), max_horizon=cap, retry_errors=True,
     )
     run.input_distribution = lru_cache(maxsize=2)(run._input_distribution)

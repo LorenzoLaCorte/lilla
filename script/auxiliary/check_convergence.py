@@ -11,11 +11,19 @@ def audit(root):
     counts = Counter()
     minimum = 1.
     maximum = 0
-    policy = NumericalPolicy()
+    policies = {}
     for path in root.rglob("evaluations/*.json"):
         record = json.loads(path.read_text())
         status = record["status"]
         if status == "complete":
+            settings = path.parent.parent / "settings.json"
+            if settings not in policies:
+                config = json.loads(settings.read_text())
+                coverage = config["numerical_policy"]["coverage"]
+                if coverage not in (.99, .999):
+                    raise ValueError(f"Unexpected coverage policy in {settings}")
+                policies[settings] = NumericalPolicy(coverage=coverage)
+            policy = policies[settings]
             previous, current = record["attempts"][-2:]
             pair = previous["metrics"], current["metrics"]
             if (not metrics_converged(*pair, policy)

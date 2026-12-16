@@ -16,7 +16,7 @@ class Metropolitan40kmStudy(Study):
     def reference(self, bin_ms=5):
         return metropolitan_scenario(4, revised_hardware=True)
 
-    def evaluator(self, point, directory, nodes=5):
+    def evaluator(self, point, directory, nodes=5, *, coverage=.99):
         reference = self.reference()
         scale = point.memory_multiplier
         scenario = replace(
@@ -27,7 +27,7 @@ class Metropolitan40kmStudy(Study):
         )
         cutoffs = reference_cutoffs(reference.p_gen)
         return ExtendedKeyRate(
-            scenario, NumericalPolicy(initial_horizon=16384), directory, max_dists=self.max_dists,
+            scenario, NumericalPolicy(coverage=coverage, initial_horizon=16384), directory, max_dists=self.max_dists,
             cutoffs=cutoffs, max_horizon=self.max_horizon, retry_errors=True,
             free_cutoff_bounds=(1, cutoffs[-1]),
         )

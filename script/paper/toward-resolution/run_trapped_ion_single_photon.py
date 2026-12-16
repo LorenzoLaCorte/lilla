@@ -13,14 +13,14 @@ class ExtendedIon(FiniteInputs, LiuSinglePhotonEvaluator):
 
 
 class ResolutionStudy(CalibratedIonStudy):
-    def evaluator(self, point, directory):
+    def evaluator(self, point, directory, *, coverage=.99):
         reference = self.reference(point.bin_ms)
         lifetime = point.memory_multiplier
         scenario = replace(reference, fidelity=point.fidelity, p_gen=reference.p_gen * point.speed,
                            amplitude_damping_rate=reference.amplitude_damping_rate / lifetime,
                            pauli_mode_decay_rates=tuple(rate / lifetime for rate in reference.pauli_mode_decay_rates))
         return ExtendedIon(
-            scenario, NumericalPolicy(initial_horizon=16384), directory,
+            scenario, NumericalPolicy(coverage=coverage, initial_horizon=16384), directory,
             cutoffs=(27, 100), max_horizon=self.max_horizon, max_dists=1,
             free_cutoff_bounds=(1, 2000), retry_errors=True,
         )
