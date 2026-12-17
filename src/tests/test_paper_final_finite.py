@@ -4,12 +4,12 @@ from importlib import import_module
 import numpy as np
 import pytest
 
-from script.paper.run_metropolitan_interplay_40km import Metropolitan40kmStudy
-from script.paper.run_trapped_ion_single_photon import CalibratedIonStudy
+from script.paper.optimization.base_metropolitan import Metropolitan40kmStudy
+from script.paper.optimization.base_ion import CalibratedIonStudy
 from src.scripts.run_interplay import Point
 
-metro = import_module("script.paper.toward-final.run_metropolitan_interplay_40km")
-ion = import_module("script.paper.toward-final.run_trapped_ion_single_photon")
+metro = import_module("script.paper.optimization.run_metropolitan_interplay_40km")
+ion = import_module("script.paper.optimization.run_trapped_ion_single_photon")
 
 
 @pytest.mark.parametrize("original,extended,hardware,objective,speed", [

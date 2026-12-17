@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-driver = import_module("script.paper.toward-final.run")
-bo = import_module("script.paper.toward-final.search")
+driver = import_module("script.paper.optimization.run")
+bo = import_module("script.paper.optimization.search")
 
 
 @pytest.mark.parametrize("name,count", zip(driver.NAMES, (72, 64)))
@@ -92,7 +92,7 @@ def test_pruned_proposals_replaced_and_replayed(tmp_path, monkeypatch):
 
 
 def test_validated_shortlist_and_matched_controls(tmp_path):
-    validation = import_module("script.paper.toward-final.validation")
+    validation = import_module("script.paper.optimization.validation")
     point = list(driver.grid("metropolitan"))[-1]
     study = bo.study_for("metropolitan", tmp_path, 4, validation.CAP)
     run = bo.make_run(study, point, tmp_path, .95)

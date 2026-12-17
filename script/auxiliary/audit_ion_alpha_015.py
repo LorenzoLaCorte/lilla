@@ -15,7 +15,7 @@ from src.scripts.run_interplay import (
 )
 from src.utils.gp_utils import get_asym_protocol_space
 
-from script.paper import REFERENCE, RUNS
+from script.paper import DATA, RUNS
 
 
 GRID = {
@@ -216,7 +216,7 @@ def main():
     if args.workers < 1:
         parser.error("workers must be positive")
     study = Study("trapped-ion", args.checkpoints, search="bayesian", objective="negativity")
-    panels = {axis: grid_cells(panel, read_sweep(REFERENCE / "ion" / filename, panel))
+    panels = {axis: grid_cells(panel, read_sweep(DATA / "optimization/search-300/ion" / filename, panel))
               for axis, filename in (("rate", "sweep.csv"), ("memory", "memory/sweep.csv"))
               for panel in (replace(study, axis=axis),)}
     cases = {}

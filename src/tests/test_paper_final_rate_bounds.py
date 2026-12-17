@@ -4,13 +4,13 @@ from fractions import Fraction
 import csv
 import json
 
-from script.paper import REFERENCE
+from script.paper import DATA
 from src.scripts.run_interplay import Point
 from collections import defaultdict
 
 import pytest
 
-prefix = "script.paper.toward-final."
+prefix = "script.paper.optimization."
 bounds = import_module(prefix + "rate_bounds")
 
 
@@ -42,7 +42,7 @@ def test_reference_grid(tmp_path, ions):
                 liu_single_photon=ions)
     cells = defaultdict(dict)
     for filename in ("sweep.csv", "memory/sweep.csv"):
-        for row in csv.DictReader((REFERENCE/name/filename).read_text().splitlines()):
+        for row in csv.DictReader((DATA/"optimization/search-300"/name/filename).read_text().splitlines()):
             if row["cutoff_bins"] != "none":
                 key = tuple(json.loads(row["protocol"])), int(row["cutoff_bins"])
                 point = Point(float(row["fidelity_in"]), int(row["speed"]),

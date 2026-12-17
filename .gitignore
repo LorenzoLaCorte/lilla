@@ -4,7 +4,8 @@
 
 # Results folder
 /logging
-/data
+/data/*
+!/data/paper/
 
 .vscode
 *.pyc

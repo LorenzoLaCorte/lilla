@@ -1,7 +1,7 @@
 """The two interventions are removed independently, never reoptimized."""
 from importlib import import_module
 
-matched = import_module("script.paper.toward-final.matched")
+matched = import_module("script.paper.optimization.matched")
 
 
 def test_preserve_order_and_zero_cutoff():

@@ -12,10 +12,10 @@ from src.scripts.run_interplay import write_csv
 from src.utils.gp_utils import get_asym_protocol_space
 
 from script.paper import RUNS
-from .run_ion_measured_postselection import (
+from script.paper.postselection.measured import (
     CUTOFFS, OPERATING_POINTS, evaluate_schedule, measured_source, summarize_point,
 )
-from .run_ion_postselection import METRIC, SCHEDULES
+from script.paper.postselection.schedules import METRIC, SCHEDULES
 
 POINT = next(point for point in OPERATING_POINTS if point[0] == 0.10)
 OUTPUT = RUNS / "ion-joint-postselection-alpha-010"

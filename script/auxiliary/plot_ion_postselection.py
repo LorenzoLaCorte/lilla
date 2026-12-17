@@ -9,7 +9,7 @@ from pathlib import Path
 import matplotlib as mpl
 from matplotlib.figure import Figure
 
-from script.paper import FIGURES, REFERENCE
+from script.paper import DATA, FIGURES
 
 TREES = {
     ("s0", "s1", "s2"): "B → C → D",
@@ -80,7 +80,7 @@ def plot(source, destination):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=REFERENCE / "ion-calibrated/swap-only.csv")
+    parser.add_argument("--source", type=Path, default=DATA / "optimization/search-300/ion-calibrated/swap-only.csv")
     parser.add_argument("--output-dir", type=Path, default=FIGURES)
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)

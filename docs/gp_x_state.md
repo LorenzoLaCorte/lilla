@@ -5,7 +5,7 @@ All evaluations are sequential and include classical communication. The physical
 backend is `RealXState`, with `bell_outcomes="all_corrected"`,
 `distillation_strategy="dejmps"`, `cut_type="memory_time"`, and ideal additional
 distillation hardware success. Elementary sources are Werner states specified
-by their **Phi+ fidelity F0**, rather than their Werner visibility:
+by their Phi+ fidelity F0, rather than their Werner visibility:
 `lambdas = [F0, (1-F0)/3, (1-F0)/3, (1-F0)/3]`.
 
 ## Small checks
@@ -19,7 +19,7 @@ This runs five five-node cases: isotropic Pauli, anisotropic Pauli, homogeneous
 Pauli+AD, and Pauli+AD with node 2 having four times the Pauli or AD rate.
 The two Pauli-only controls have the same sum of local mode-decay rates.
 Each case makes four BO proposals and evaluates their no-cutoff counterparts:
-at most **40 distinct protocol/cutoff evaluations** for the whole smoke run.
+at most 40 distinct protocol/cutoff evaluations for the whole smoke run.
 The finite cutoffs are 8, 32, and 128. Sources have F0=0.964, p_gen=0.3, and
 p_swap=0.9. These faster-generation settings test the pipeline; they are not
 the original QCNC hardware scenario.
@@ -45,7 +45,7 @@ python -m src.scripts.gp_x_state --preset validation
 
 This first makes 24 BO proposals, then enumerates **all 640 five-node protocols
 with beta=1** (one distillation per tree vertex at most). Each protocol is
-evaluated at C=16, C=64, and no cutoff: **1,920 physical candidates** in total.
+evaluated at C=16, C=64, and no cutoff: 1,920 physical candidates in total.
 Both searches use the same evaluator, source/noise settings, cutoff grid, and
 convergence policy, and share cached observations. Validation uses p_gen=0.5,
 p_swap=0.95, F0=0.964, Pauli-mode rates (0.001, 0.0014, 0.0008) per node, and
@@ -234,7 +234,7 @@ python -m src.optimization.gp_asymmetric_x_state \
 
 ## Later TODO
 
-Refine the cutoff separately for **several leading protocols** after the joint
+Refine the cutoff separately for several leading protocols after the joint
 search, retaining competing tree/placement structures. This is intentionally
 deferred; the current search and exhaustive reference use only the shared grid.
 

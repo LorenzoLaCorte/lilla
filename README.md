@@ -1,12 +1,12 @@
-# Efficient evaluation of quantum repeater protocols under non-unital memory noise
+# Lilla
 
-Lilla extends the deterministic cutoff evaluator of [Li, Coopmans & Elkouss (TQE 2021)](https://doi.org/10.1109/TQE.2021.3099003) and the heterogeneous protocol-tree search of [La Corte et al. (QCNC 2025)](https://doi.org/10.1109/QCNC64685.2025.00029). This work uses six real Pauli–Fourier coordinates to represent real X states and retain the population shifts due to amplitude damping. It evaluates swap–distill trees with readiness cutoffs, node-specific memory noise and classical signalling delays.
+Code and data for the paper *Efficient evaluation of quantum repeater chains under amplitude damping noise*.
 
-The manuscript is being prepared for the *Towards Large-scale Quantum Networks* collection in *npj Quantum Information*. [Publisher collection](https://www.nature.com/collections/aahafehfad)
+Lilla computes the delivery-time distribution and the average delivered state of a repeater protocol built from entanglement generation, swapping, DEJMPS distillation and cutoffs. Links are real X states, so memories can have amplitude damping as well as Pauli noise. Nodes and links can differ, and classical signalling delays are included. The evaluator builds on the algorithm of [Li, Coopmans and Elkouss](https://doi.org/10.1109/TQE.2021.3099003) and the protocol search on [La Corte et al.](https://doi.org/10.1109/QCNC64685.2025.00029)
 
-## Setup
+## Install
 
-From the repository root, use Python 3.10 and install the pinned dependencies.
+Python 3.10 is required.
 
 ```sh
 python3.10 -m venv venv
@@ -14,59 +14,38 @@ source venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-## Reproduce the manuscript
+## Reproduce the paper
 
-The [final Bayesian experiment](script/paper/toward-final/README.md) runs both grids from scratch and renders the validated figures. Run `bash script/paper/toward-final/run_sws02.sh --plan` to inspect the configuration. Set `WORKERS` to match available CPUs. The archived reference tables below reproduce earlier experiments.
+See [REPRODUCIBILITY.md](REPRODUCIBILITY.md). It lists, for each figure and table, the command that reruns the calculation, the command that redraws the figure from the saved data, and the command that checks the saved data against the numbers in the paper.
 
-Run the commands below from the repository root. [`script/paper/`](script/paper) contains the study and plot entry points. [`script/paper/reference/`](script/paper/reference) contains the saved numerical inputs for the manuscript figures and table. The commands use this checkout alone. New output goes under the ignored `results/paper/` directory.
-
-### Regenerate the figures
+To check everything at once (about a minute):
 
 ```sh
-python -m script.paper.plot_chain_runtime
-python -m script.paper.plot_policy_regimes
-python -m script.paper.plot_validation
+for e in validation scalability damping heterogeneity optimization postselection; do
+  python -m script.paper.$e.verify || break
+done
 ```
 
-Each command accepts `--output-dir`. The defaults produce these PDFs in `results/paper/figures/`.
+## Contents
 
-| Manuscript label | PDF | Input |
-| --- | --- | --- |
-| `fig:chain-runtime` | `computation_time.pdf` | [Saved timing samples](script/paper/reference/runtime/computation_time.csv) |
-| `fig:metro-regimes` | `metropolitan-policy-regimes.pdf` | [300-proposal memory and generation sweeps and matched-cutoff audit](script/paper/reference/metropolitan) |
-| `fig:ion-regimes` | `ion-policy-regimes.pdf` | [Calibrated grid with 300 proposals per setting](script/paper/reference/ion-calibrated) |
-| `fig:validation` | `validation.pdf` | Heterogeneous three-node swap–distill protocol, dense-state Monte Carlo with 250,000 trials and seed 18742 |
-
-The policy plotter also exports the best converged result for each intervention class at every hardware point. The runtime plot reproduces the original measurements from CSV. The validation script recomputes the deterministic and Monte Carlo results and prints their numerical differences. The protocol diagrams (`fig:binary_tree_notation`, `fig:metro-scaling-search`, `fig:localized-heterogeneity` and `fig:ion-postselection`) are TikZ figures in the manuscript TeX.
-
-### Rerun the numerical studies
-
-```sh
-python -m script.paper.benchmark_scaling --max-horizon 16777216
-python -m script.paper.run_metropolitan_damping --beta 2
-WORKERS=4 bash script/paper/toward-final/run_sws02.sh
-python -m script.paper.run_optimistic_fault_controls --beta 2 --workers 1
-python -m script.paper.run_ion_stage_a_star --grid-cutoffs --workers 6 --max-horizon 2097152
-```
-
-| Study | Design and outputs |
+| Path | Contents |
 | --- | --- |
-| Runtime | Median of three evaluations per backend at each covered nested chain size. Swap probabilities are 0.2, 0.5 and 0.9, and both backends use a common horizon covering at least 99% of the delivery probability. See the [original measurements and settings](script/paper/reference/runtime/computation_time.json) for the actual covered cases. Fresh wall-clock measurements depend on the machine. CSV and JSON go to `results/paper/runtime/`. |
-| Fixed transverse lifetime | Four 10-km optimistic links, 50 µs slots, no cutoff, and \(T_2=1.71\) s in both regimes. With damping, \(T_1=2.4\) s. The run enumerates 10,935 trees per regime, with up to two distillation rounds per vertex. It exports `candidates.csv`, `winners.csv` and `matched-protocols.csv` under `results/paper/damping/`. The [matched protocol rows](script/paper/reference/damping/matched-protocols.csv) supply the rates, mean delivery times and secret fractions in Supplementary Table S1. The [winners](script/paper/reference/damping/winners.csv) give the two trees in `fig:metro-scaling-search`. |
-| Optimistic policy regimes | Four 10-km links and 50 µs slots. The two panels vary lifetimes and generation separately at eight source fidelities (0.85 through 0.99) and multipliers 1, 4, 16, 64 and 256. The objective is BBM92 secret-key rate and the search allows one DEJMPS round per vertex. The final experiment writes validated panels under `results/paper/toward-final/metropolitan/`. |
-| Trapped-ion policy regimes | Four 10-km links and 5 ms bins. The Liu source uses fixed isotropic residual noise calibrated to \(F_0=0.8511\) at \(\alpha=0.10\). The original excitation grid still runs from 0.01 to 0.15 in steps of 0.02. The new reference heralding rate is 1.309 per second per span. Lifetime multipliers are 1, 4, 16, 64 and 256. Generation multipliers stop at 64 because 256 would exceed unit probability per bin. The final experiment maximizes delivered negativity per second with all Bell outcomes accepted. Results go to `results/paper/toward-final/ion-calibrated/`. |
+| `src/core/` | Evaluator, state representations and the retry solver |
+| `src/optimization/` | Bayesian search over swap order, distillation placement and cutoff |
+| `script/paper/` | One folder per experiment in the paper |
+| `data/paper/` | Saved results for each experiment |
+| `docs/gp_x_state.md` | How to run the search on other chains |
+| `tutorial.ipynb` | Introduction to the evaluator |
 
-The hardware drivers support `--plan` to print their configurations without evaluating protocols. Full runs can take substantial time and memory. Reuse the same output directory and parameters to continue a checkpointed run. For a fresh comparison, choose a new output directory. Use `--max-level 2 --p-swap 0.9` for a short timing check.
+Run the tests with `python -m pytest src/tests`.
 
-The final search renders both policy figures automatically. To plot a fresh runtime benchmark, use the following command.
+## License
 
-```sh
-python -m script.paper.plot_chain_runtime results/paper/runtime/computation_time.csv --output-dir results/paper/rerun-figures
-```
+Apache License 2.0. See [LICENSE](LICENSE).
 
-### Reference data provenance
+## Development notes
 
-The fixed-lifetime table uses the saved `metropolitan-damping-40km-50us-deterministic-beta2` export. The optimistic heatmap uses `metropolitan-interplay-40km-50us-deterministic-300shots`, including refinement candidates. These exports originated in the manuscript checkout’s `build/` directory. The calibrated ion heatmap uses the two sweep CSVs from `results/paper/ion-measured-reference-10pct/`. The postselection tree is drawn in TeX from the full [grid summary](script/paper/reference/ion-stage-a-star-grid/summary.json). The ten-cutoff pilot and its PDF are auxiliary. The earlier 2.5% reference and its follow-up below use a different source model. The saved [matched controls](script/paper/reference/matched-controls.json) record supplementary spot checks from `policy-matched-controls-300shots`. The [runtime checkpoint](script/paper/reference/runtime/computation_time.json) originated in the code checkout’s historical benchmark directory and includes environment and per-case parameters.
+The sections below document exploratory studies in `script/auxiliary/`. They are not needed to reproduce the manuscript.
 
 ### Auxiliary historical trapped-ion follow-up at α = 0.15
 

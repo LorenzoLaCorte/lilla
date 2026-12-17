@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from script.paper import benchmark_scaling as benchmark
+from script.paper.scalability import run as benchmark
 
 
 def settings():

@@ -1,8 +1,8 @@
 """Compare two acceptance schedules on a fixed balanced tree at 10% excitation."""
 
 from script.paper import RUNS
-from .run_ion_joint_postselection import POINT
-from .run_ion_measured_postselection import ALL, evaluate_schedule
+from script.auxiliary.run_ion_joint_postselection import POINT
+from script.paper.postselection.measured import ALL, evaluate_schedule
 from src.scripts.run_interplay import write_csv
 
 

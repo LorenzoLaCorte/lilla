@@ -1,0 +1,44 @@
+{
+  "pilot": false,
+  "tested": 10935,
+  "proxy_converged": 10935,
+  "proxy_space_fully_converged": true,
+  "full_tree": [
+    "s0",
+    "s2",
+    "d1",
+    "d3",
+    "s1",
+    "d3"
+  ],
+  "dephasing_tree": [
+    "d0",
+    "d1",
+    "s0",
+    "d2",
+    "d3",
+    "s2",
+    "d1",
+    "d3",
+    "s1"
+  ],
+  "proxy_tree": [
+    "s0",
+    "s2",
+    "d1",
+    "d3",
+    "s1",
+    "d3"
+  ],
+  "full_reference_skr_bps": 7.300366039138254,
+  "full_rechecked_skr_bps": 7.300366039138254,
+  "proxy_predicted_skr_bps": 7.279868388921781,
+  "proxy_realized_skr_bps": 7.300366039138254,
+  "loss_bps": 0.0,
+  "loss_percent": 0.0,
+  "dephasing_winner_realized_skr_bps": 6.831479268952349,
+  "dephasing_winner_loss_percent": 6.42278438741481,
+  "proxy_tied_trees": 1,
+  "proxy_tie_min_full_skr_bps": 7.300366039138254,
+  "proxy_tie_max_full_skr_bps": 7.300366039138254
+}

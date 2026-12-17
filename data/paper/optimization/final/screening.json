@@ -1,0 +1,11 @@
+{
+  "coverage": 0.95,
+  "cap": 32768,
+  "batch": 16,
+  "pool": 1024,
+  "seed": 42,
+  "shots": 1000,
+  "validation_cap": 262144,
+  "validation_coverage": 0.999,
+  "mode": "final-v1"
+}
