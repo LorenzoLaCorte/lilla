@@ -16,7 +16,7 @@ For a fixed tree this ceiling is nondecreasing in C. A certificate at C applies 
 
 ## Feasible lower bound
 
-The comparator is a previously converged positive finite-cutoff proposal or control in the same sweep setting. The numerical score only selects eligible protocols. The comparison uses a separate analytic lower bound from [rate_bounds.py](rate_bounds.py). We restrict comparators to trees whose two children have identical structure at every join. The model assumes independent parallel preparation, all corrected swap outcomes, DEJMPS, unit independent hardware success, homogeneous noise, zero longitudinal Pauli rate and equal X and Y decay rates.
+A positive finite-cutoff screen nominates a comparator at the same setting. The numerical score only selects eligible protocols. The comparison uses a separate analytic lower bound from [rate_bounds.py](rate_bounds.py). We restrict comparators to trees whose two children have identical structure at every join. The model assumes independent parallel preparation, all corrected swap outcomes, DEJMPS, unit independent hardware success, homogeneous noise, zero longitudinal Pauli rate and equal X and Y decay rates.
 
 **Time.** Start with a mean upper bound M=1/p bins. At each join the two child times are independent and identically distributed. At least half the probability lies in bins 1 through ceil(2M) by Markov's inequality. Partition these bins into B=ceil(2M/(C+1)) consecutive buckets. Cauchy–Schwarz gives probability at least 1/(4B) that both children fall in the same bucket, which guarantees cutoff acceptance. The expected attempt duration is at most 2M plus the join delay d, including aborts. Divide that bound by the lower bound on success probability to bound the renewed mean. Swap acceptance suffices for swap success. For DEJMPS multiply acceptance by the conditional lower bound (1+y²)/2 below. This argument allows correlation between attempt duration and success.
 
@@ -31,14 +31,4 @@ These bounds also hold after pooling. For the ion objective use negativity ≥ B
 
 The comparison uses rational arithmetic with conservative rounding of stored model inputs and intermediate bounds. The reported floats are rounded outwards. Exclude only when the upper bound is strictly below 0.999 times the largest witness lower bound, preserving the plot's 0.1% tie window. This factor is independent of the convergence threshold. Without a positive witness, retain the candidate. Previously completed rows are always preserved.
 
-Each grid exports `exclusions.csv` with the panel, hardware, protocol, cutoff, expanded leaf count, ceiling, comparator tree, comparator cutoff and lower bound. Rates are bits/s for metropolitan and negativity/s for ions. Repeated rows across panels and refinements share a single decision. The per-proposal supplementary tables carry both bounds. Original coverage and horizon columns on excluded rows refer to earlier incomplete attempts. Do not use these as evidence of convergence.
-
-Recheck with `python -m pytest -q script/paper/toward-resolution/test_rate_bounds.py`. Tests compare analytic bounds with saved grid scores as a regression check. The guarantee relies on the assumptions and inequalities above.
-
-## Dynamic updates
-
-Resolution restores eligible main-sweep proposals from validated two-horizon checkpoints before it decides which retries to queue. Each hardware point has its own bound. At most one evaluation per worker is in flight. After each completion, the coordinator tests the new protocol as a comparator and checks pending candidates against the strongest lower bound before dispatch. Work already in flight finishes normally. Refinement-only rows cannot set the main-sweep bound.
-
-When the bound improves, the final export also checks previously unresolved rows, including attempts that used the entire horizon. Their raw checkpoints remain intact. The progress counter counts newly skipped work, while the exported certificates include earlier unresolved rows that can now be excluded. After the launcher exits, rerun with `--check` to rebuild the comparison from the saved results without starting simulations. The order of worker completions can change how many candidates finish before exclusion becomes possible.
-
-The [exploratory search](../toward-better-optimization/README.md) uses the same analytic proof. Its one-horizon scores identify candidate comparators only. A certificate applies to the overall optimum at the hardware point, including the fixed controls. It gives no guarantee about the accuracy of a screened score.
+The search writes the ceiling, comparator and lower bound for each skipped proposal to the setting’s exclusions.csv. The fixed control grid is evaluated separately.

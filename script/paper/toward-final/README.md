@@ -1,40 +1,27 @@
-# Comparing the 1,000-shot searches with the manuscript
+# Reproduce the two policy grids
 
-16 December 2026. Run from the Lilla root after copying the sws02 snapshot.
+From the repository root, use the pinned Python environment described in the root README.
 
 ```bash
 source venv/bin/activate
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -m script.paper.toward-final.compare --workers 5
+bash script/paper/toward-final/run_sws02.sh --plan
+bash script/paper/toward-final/run_sws02.sh
 ```
 
-The default snapshot is `results/paper/sws02-20261215`. Its `toward-final/comparison.csv` contains one row per setting, with both candidate pools and the result of keeping their best converged score. `checks.csv` records each validation, including the extra horizon for each search winner. The per-setting evaluations are resumable. The inputs are the original resolution export and the full Bayesian search. Both grids share the 1× setting across panels. The baseline matches all 136 plotted rates and policy labels in the snapshot.
+The default run uses seed 42, 24 single-threaded processes and 1,000 distinct finite-cutoff proposals at each of 72 metropolitan and 64 ion settings. Set `WORKERS=4` before the launcher on a smaller machine. Each process owns one setting at a time. Repeat the command to resume. Use a fresh `--output-dir` when changing `--seed`, `--gp-shots`, `--coverage` or `--max-horizon`. The last two options control screening. Use `--pilot --gp-shots 32` for a four-setting smoke test in a separate pilot directory. Run tests with `python -m pytest -q src/tests/test_paper_final*.py`.
 
-## Search and validation
+## Methods
 
-The exploratory search used 95% coverage at one horizon up to 32,768 bins. It screened 56,119 of 72,000 finite proposals in the optimistic grid and 35,800 of 64,000 in the ion grid. The other 44,081 proposals reached the horizon limit. The search replaced another 133,193 proposals excluded by analytical bounds. Exclusions concern the overall objective including controls. A class-specific comparison requires its own witnesses.
+At each hardware setting we made 1,000 Bayesian proposals over swap order, distillation placement and a common waiting cutoff, with at most one distillation round per vertex. We also tested unrestricted waiting and balanced trees on a logarithmic cutoff grid. We screened proposals at 95% joint input coverage up to 32,768 bins and ranked finalists only after two consecutive horizons reached 99.9% coverage and passed the stability tests, up to 262,144 bins. We report the best converged rate found.
 
-At each setting we validated the three highest screening scores, the highest score for each of the three leading distinct trees, and the leaders through shots 300 and 1,000 including matched unrestricted runs. We added the unrestricted counterpart of every selected tree and removed duplicates. Every selected candidate passed 99% coverage plus the manuscript stability tests at two successive horizons. Of 1,063 checks, 1,060 also reached 99.9% at both horizons. The best rechecked candidate per setting passed a further doubling in all 136 cases. The largest relative change for a positive winning rate was below 1.8e-7. Selection favours candidates that were already cheap enough to screen. These checks establish stability for the shortlist. The other proposals and the paper's 6,847 unresolved cases retain their previous evidence status.
+## Implementation details
 
-| Comparison across settings | Optimistic | Ion |
-| --- | ---: | ---: |
-| Settings | 72 | 64 |
-| Screen improved from shot 300 to 1,000 by over 1% | 3 | 14 |
-| Screen beat manuscript by over 0.1% | 50 | 41 |
-| Validated shortlist beat manuscript by over 0.1% | 0 | 20 |
-| Within 0.1% of manuscript, including equal zeros | 71 | 40 |
-| Manuscript beat validated shortlist by over 0.1% | 1 | 4 |
-| Rechecked leader beat the rechecked first-ranked screen by over 0.1% | 45 | 7 |
-| Display class changed after pooling | 0 | 3 |
+* The five coordinates use the manuscript decoder. The first probe is balanced swapping at zero cutoff. Each batch of 16 uses a random stream derived from the seed and the preceding proposal count. After 20 usable observations the Gaussian process uses a fixed Matérn kernel with smoothness 2.5 and length scale 0.25, standardized targets and diagonal regularization 0.00001. Rank a pool of 1,024 points by mean plus 1.96 standard deviations. One quarter explore leading trees. Two random probes precede the ranked points.
+* A positive screen can nominate a symmetric comparator. A [global analytical bound](RATE_BOUNDS.md) skips a proposal only if its ceiling is strictly below 99.9% of the comparator lower bound. Replace excluded proposals and duplicates. A horizon-limited proposal consumes a shot and contributes no score. Control and validation evaluations are outside the proposal count.
+* Select the three leading screens and the leader of each of the three highest-ranked distinct trees. Include unrestricted waiting for those trees and all five swap orders. For all eight balanced trees with uniform distillation decisions per level, include unrestricted waiting and the best positive finite screen over zero, rounded powers of two spaced by a quarter octave, the finite search limit and the study control cutoffs. Refine the best positive finite cutoff per balanced tree within 10% of the leading validated rate by testing both neighbours at a distance of one eighth of the cutoff, rounded to at least one bin, then halving the integer distance to zero.
+* Validation starts at 16,384 bins. The relative mean-time tolerance is 0.002. The absolute tolerance for basis errors, fidelity, secret fraction and negativity is 0.00002. Rates must agree within 1e-12 plus 0.005 times the current magnitude. The plots use validated scores and favour fewer interventions within 0.1% of the maximum. Unresolved candidates can still affect rankings.
+* Each invocation uses its own output tree and requires no previous paper results. Exact floating-point trajectories can depend on the numerical libraries and processor. Settings record the seed, dependencies, simulator fingerprint and numerical policy.
 
-The 0.1% window follows the figures. It is a display convention, not an uncertainty interval. The 300-to-1,000 comparison follows one trajectory and omits standalone controls. The manuscript used different acquisition and refinement procedures. A single seed cannot isolate the causal effect of budget. Ten of the 20 better ion candidates first appeared after shot 300. The selected candidates available by shot 300 already improve 14 ion settings, with some improved again later.
+## Outputs
 
-## Implications
-
-* Preserve unrestricted waiting. In the optimistic grid, restricting validation to the leading screens, diverse trees and budget leaders left 40 settings more than 0.1% below the paper. Adding their matched unrestricted alternatives reduced that count to one. For the same 1,614 positive finite objectives available in both the paper and the screens, 157 screening scores exceeded the converged rate by over 1% and none fell below it by over 1%. Truncating long waits can depress estimated mean time and inflate rates. The paper's optimistic refinements remain competitive.
-* In the ion grid at excitation 0.13 and 64× memory, a 995-bin cutoff improves the best rate from 0.006653 to 0.007552 per second. This changes the displayed intervention from distillation alone to distillation with a cutoff. At 16× generation and reference memory, the same excitation gives a 9.97-fold gain with a nine-bin cutoff. At excitation 0.07 and 64× generation, the gain from 0.9053 to 1.1196 per second is substantial in absolute units.
-* At reference hardware, the excitation 0.09 winner reverses the previous sequential swapping direction while keeping the two-bin cutoff. The mean stays around 6.86 hours and the rate rises 17.6%. At 0.11 the new tree retains the five-bin cutoff and reduces the estimated mean from roughly 15 million years to 53,000 years. At 0.13 the new positive rate of 6.01e-21 per second corresponds to about 17 billion years per delivery. The other new positive cell is excitation 0.15 at 4× memory. Both new cells use distillation and a cutoff. For such rare successes, horizon stability alone cannot rule out systematic floating-point error. Check success probabilities with independent arithmetic before relying on the precise rates.
-* Retain old winners. At excitation 0.15 and 64× generation the manuscript achieves 0.02287 per second against 0.0009744 on the new shortlist. Pool validated candidates and keep the search origin with each result.
-
-## Next experiment
-
-Start from the union of validated trees, unrestricted controls and paper refinements. Reuse exact hardware, tree and cutoff matches. Search integer neighbours of strong cutoffs and transfer successful trees across adjacent hardware settings, especially on the ion grid. Reserve additional seeds for settings with late improvements or conflicting winners. Include the runner-up from each intervention class when testing class-specific claims. Rerank competitive candidates with two horizons and double once more for close calls. Retain the analytical exclusions separately from convergence. Check whether remaining unresolved candidates could beat the pooled incumbent before making optimality claims. The current script performs the pooled comparison and validation stage only.
+Under `results/paper/toward-final/`, each study has an index and two sweep tables. Each setting has the acquisition history, trace, exclusions, screen records and `validated.csv` with both endpoint coverages. Full attempts are in `evaluations/` and `validation/evaluations/`. The figures directory contains the two policy PDFs and their strategy tables, plus the reference ion rates and delivery times. The reference plot shows the current run alone. The previous two-search comparison can be reproduced from Git revision 9bf9c83 and its archived snapshot.

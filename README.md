@@ -16,7 +16,7 @@ python -m pip install -r requirements.txt
 
 ## Reproduce the manuscript
 
-See the [main-text evidence and convergence audit](script/paper/toward-resolution/README.md) for candidate counts, retry commands and limits on interpreting optima. The active figure list follows the 15 December 2026 main.tex. Historical studies and supplementary plots live under [script/auxiliary](script/auxiliary). The postselection study imports shared evaluator code from that directory.
+The [final Bayesian experiment](script/paper/toward-final/README.md) runs both grids from scratch and renders the validated figures. Run `bash script/paper/toward-final/run_sws02.sh --plan` to inspect the configuration. Set `WORKERS` to match available CPUs. The archived reference tables below reproduce earlier experiments.
 
 Run the commands below from the repository root. [`script/paper/`](script/paper) contains the study and plot entry points. [`script/paper/reference/`](script/paper/reference) contains the saved numerical inputs for the manuscript figures and table. The commands use this checkout alone. New output goes under the ignored `results/paper/` directory.
 
@@ -44,8 +44,7 @@ The policy plotter also exports the best converged result for each intervention 
 ```sh
 python -m script.paper.benchmark_scaling --max-horizon 16777216
 python -m script.paper.run_metropolitan_damping --beta 2
-python -m script.paper.run_metropolitan_interplay_40km --gp-shots 300
-python -m script.paper.run_trapped_ion_single_photon --gp-shots 300
+WORKERS=4 bash script/paper/toward-final/run_sws02.sh
 python -m script.paper.run_optimistic_fault_controls --beta 2 --workers 1
 python -m script.paper.run_ion_stage_a_star --grid-cutoffs --workers 6 --max-horizon 2097152
 ```
@@ -54,19 +53,15 @@ python -m script.paper.run_ion_stage_a_star --grid-cutoffs --workers 6 --max-hor
 | --- | --- |
 | Runtime | Median of three evaluations per backend at each covered nested chain size. Swap probabilities are 0.2, 0.5 and 0.9, and both backends use a common horizon covering at least 99% of the delivery probability. See the [original measurements and settings](script/paper/reference/runtime/computation_time.json) for the actual covered cases. Fresh wall-clock measurements depend on the machine. CSV and JSON go to `results/paper/runtime/`. |
 | Fixed transverse lifetime | Four 10-km optimistic links, 50 µs slots, no cutoff, and \(T_2=1.71\) s in both regimes. With damping, \(T_1=2.4\) s. The run enumerates 10,935 trees per regime, with up to two distillation rounds per vertex. It exports `candidates.csv`, `winners.csv` and `matched-protocols.csv` under `results/paper/damping/`. The [matched protocol rows](script/paper/reference/damping/matched-protocols.csv) supply the rates, mean delivery times and secret fractions in Supplementary Table S1. The [winners](script/paper/reference/damping/winners.csv) give the two trees in `fig:metro-scaling-search`. |
-| Optimistic policy regimes | Four 10-km links and 50 µs slots. The two panels vary lifetimes and generation separately at eight source fidelities (0.85 through 0.99) and multipliers 1, 4, 16, 64 and 256. The objective is BBM92 secret-key rate and the search allows one DEJMPS round per vertex. The driver writes `sweep.csv`, `memory/sweep.csv`, winner summaries and the matched-cutoff audit under `results/paper/metropolitan/`. The audit checks all no-cutoff trees at the 1× and 4× lifetime settings and refines cutoffs for leading trees. |
-| Trapped-ion policy regimes | Four 10-km links and 5 ms bins. The Liu source uses fixed isotropic residual noise calibrated to \(F_0=0.8511\) at \(\alpha=0.10\). The original excitation grid still runs from 0.01 to 0.15 in steps of 0.02. The new reference heralding rate is 1.309 per second per span. Lifetime multipliers are 1, 4, 16, 64 and 256. Generation multipliers stop at 64 because 256 would exceed unit probability per bin. The original Bayesian tree and readiness-cutoff search maximizes delivered negativity per second with all Bell outcomes accepted. Results, including the stage trace at \(\alpha=0.10\), go to `results/paper/ion-measured-reference-10pct/`. |
+| Optimistic policy regimes | Four 10-km links and 50 µs slots. The two panels vary lifetimes and generation separately at eight source fidelities (0.85 through 0.99) and multipliers 1, 4, 16, 64 and 256. The objective is BBM92 secret-key rate and the search allows one DEJMPS round per vertex. The final experiment writes validated panels under `results/paper/toward-final/metropolitan/`. |
+| Trapped-ion policy regimes | Four 10-km links and 5 ms bins. The Liu source uses fixed isotropic residual noise calibrated to \(F_0=0.8511\) at \(\alpha=0.10\). The original excitation grid still runs from 0.01 to 0.15 in steps of 0.02. The new reference heralding rate is 1.309 per second per span. Lifetime multipliers are 1, 4, 16, 64 and 256. Generation multipliers stop at 64 because 256 would exceed unit probability per bin. The final experiment maximizes delivered negativity per second with all Bell outcomes accepted. Results go to `results/paper/toward-final/ion-calibrated/`. |
 
 The hardware drivers support `--plan` to print their configurations without evaluating protocols. Full runs can take substantial time and memory. Reuse the same output directory and parameters to continue a checkpointed run. For a fresh comparison, choose a new output directory. Use `--max-level 2 --p-swap 0.9` for a short timing check.
 
-To render the results of a fresh run, pass the new CSV and sweep directories to the plotters.
+The final search renders both policy figures automatically. To plot a fresh runtime benchmark, use the following command.
 
 ```sh
 python -m script.paper.plot_chain_runtime results/paper/runtime/computation_time.csv --output-dir results/paper/rerun-figures
-python -m script.paper.plot_policy_regimes \
-  --metropolitan-sweep results/paper/metropolitan \
-  --ion-sweep results/paper/ion-measured-reference-10pct \
-  --output-dir results/paper/rerun-figures
 ```
 
 ### Reference data provenance

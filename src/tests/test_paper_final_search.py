@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-driver = import_module("script.paper.toward-better-optimization.run")
-bo = import_module("script.paper.toward-better-optimization.search")
+driver = import_module("script.paper.toward-final.run")
+bo = import_module("script.paper.toward-final.search")
 
 
 @pytest.mark.parametrize("name,count", zip(driver.NAMES, (72, 64)))
@@ -89,3 +89,20 @@ def test_pruned_proposals_replaced_and_replayed(tmp_path, monkeypatch):
     summary = bo.report(resumed, set(), {"bin_ms": 5})
     assert summary["excluded"] == 1 and summary["proposals"] == 3
     assert proof["task_id"] in (resumed.output_dir/"exclusions.csv").read_text()
+
+
+def test_validated_shortlist_and_matched_controls(tmp_path):
+    validation = import_module("script.paper.toward-final.validation")
+    point = list(driver.grid("metropolitan"))[-1]
+    study = bo.study_for("metropolitan", tmp_path, 4, validation.CAP)
+    run = bo.make_run(study, point, tmp_path, .95)
+    bo.search(run, 4)
+    result = validation.validate(study, point, run, set(), tmp_path)
+    assert result["validated"] >= 5
+    import csv
+    with (tmp_path/"validated.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    assert len({r["protocol"] for r in rows if r["cutoff_bins"] == "none"}) == len({r["protocol"] for r in rows})
+    complete = [r for r in rows if r["status"] == "complete"]
+    assert all(min(float(r["coverage"]), float(r["previous_coverage"])) >= .999 for r in complete)
+    assert result["best_score"] == max(float(r["key_rate_bps"]) for r in complete)

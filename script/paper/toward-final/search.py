@@ -1,5 +1,7 @@
 """Batched GP search over the paper's five tree/cutoff coordinates."""
-from importlib import import_module
+from .rate_bounds import RatePruner
+from .run_trapped_ion_single_photon import ResolutionStudy
+from .run_metropolitan_interplay_40km import Metropolitan40kmStudy
 import json
 import math
 import time
@@ -11,23 +13,19 @@ from sklearn.gaussian_process.kernels import Matern
 from src.optimization.gp_asymmetric_x_state import NO_CUTOFF, atomic_json
 from src.scripts.run_interplay import DISTILL_ALL, DISTILL_SIX, SWAP, write_csv
 
-RatePruner = import_module("script.paper.toward-resolution.rate_bounds").RatePruner
-
 BATCH = 16
 POOL = 1024
 SEED = 42
 
 
-def make_run(study, point, folder, coverage):
+def make_run(study, point, folder, coverage, seed=SEED):
     # Reuse the two resolution evaluators, including their survival-bin handling.
-    return study.evaluator(point, folder, coverage=coverage)
+    return study.evaluator(point, folder, coverage=coverage, seed=seed)
 
 
 def study_for(name, folder, shots, cap):
     ions = name == "ion-calibrated"
-    module = import_module("script.paper.toward-resolution.run_" + (
-        "trapped_ion_single_photon" if ions else "metropolitan_interplay_40km"))
-    cls = module.ResolutionStudy if ions else module.Metropolitan40kmStudy
+    cls = ResolutionStudy if ions else Metropolitan40kmStudy
     return cls(hardware="trapped-ion" if ions else "metropolitan", checkpoints=folder,
                search="bayesian", objective="negativity" if ions else "skr",
                shots=shots, max_dists=1, max_horizon=cap, liu_single_photon=ions)

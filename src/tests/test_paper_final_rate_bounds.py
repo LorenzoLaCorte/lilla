@@ -1,14 +1,18 @@
 """Audit analytic comparisons against the saved grids and elementary cases."""
 from importlib import import_module
 from fractions import Fraction
+import csv
 import json
+
+from script.paper import REFERENCE
+from src.scripts.run_interplay import Point
 from collections import defaultdict
 
 import pytest
 
-prefix = "script.paper.toward-resolution."
+prefix = "script.paper.toward-final."
 bounds = import_module(prefix + "rate_bounds")
-replay = import_module(prefix + "replay")
+
 
 
 def test_cutoff_order_and_zero_witness():
@@ -37,11 +41,13 @@ def test_reference_grid(tmp_path, ions):
                 objective="negativity" if ions else "skr", shots=300, max_horizon=2**20,
                 liu_single_photon=ions)
     cells = defaultdict(dict)
-    for filename in replay.FILES[name]:
-        for row in replay.verified_rows(name, filename):
+    for filename in ("sweep.csv", "memory/sweep.csv"):
+        for row in csv.DictReader((REFERENCE/name/filename).read_text().splitlines()):
             if row["cutoff_bins"] != "none":
                 key = tuple(json.loads(row["protocol"])), int(row["cutoff_bins"])
-                cells[replay.group(row)][key] = row
+                point = Point(float(row["fidelity_in"]), int(row["speed"]),
+                              memory_multiplier=float(row["memory_multiplier"]))
+                cells[point][key] = row
     excluded = 0
     for index, (point, rows) in enumerate(cells.items()):
         run = study.evaluator(point, tmp_path / str(index))
@@ -62,38 +68,3 @@ def test_reference_grid(tmp_path, ions):
                     assert 0 < proof["rate_upper"] < .999 * proof["witness_lower"]
                     excluded += 1
     assert excluded > 0
-
-
-def test_dispatch_improves_bound_before_refilling_slot(tmp_path):
-    from concurrent.futures import Future
-
-    cls = import_module(prefix + "run_trapped_ion_single_photon").ResolutionStudy
-    study = cls(hardware="trapped-ion", checkpoints=tmp_path, search="bayesian",
-                objective="negativity", shots=300, max_horizon=2**20, liu_single_photon=True)
-    run = study.evaluator(replay.Point(.99, 1, memory_multiplier=256), tmp_path)
-    pruner = bounds.RatePruner(run.parameters, True)
-    tree = ("s0", "s2", "s1")
-    witness = tree, 100
-    tight = ("d0", "d1", "d2", "d3", *tree), 1
-    unrestricted = tree, None
-    jobs = {key: [dict(status="horizon_limited", candidate_source="bayesian")]
-            for key in (witness, tight, unrestricted)}
-    submitted = []
-
-    class Pool:
-        def submit(self, fn, config, key):
-            submitted.append(key)
-            future = Future()
-            future.set_result(dict(status="complete", metrics={run.score_field: 1e6}))
-            return future
-
-    assert pruner.proof(tight) is None
-    for key, result in replay.dispatch(Pool(), 1, None, jobs, pruner, jobs):
-        if result:
-            replay.observe(pruner, run, key, jobs[key], result)
-    assert submitted == [witness, unrestricted]
-    row = jobs[tight][0]
-    assert row["status"] == "excluded" and row["original_status"] == "horizon_limited"
-    assert 0 < row["rate_upper"] < .999 * row["witness_lower"] < 1
-    assert not replay.exclude(pruner, tight, [dict(status="complete")])
-    assert bounds.RatePruner(run.parameters, True, [witness]).proof(tight) == pruner.proof(tight)

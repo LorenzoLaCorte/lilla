@@ -1,11 +1,10 @@
-"""Replay the two optimistic grids and cutoff refinements."""
+"""Hardware and simulator for the policy grid."""
 from dataclasses import replace
 
 from src.optimization.gp_asymmetric_x_state import NumericalPolicy, cutoff_grid
 from src.scripts.run_interplay import KeyRateEvaluator, Study
 from src.scripts.run_metropolitan_scaling import metropolitan_scenario
 from .finite import FiniteInputs
-from .replay import replay
 
 
 class ExtendedKeyRate(FiniteInputs, KeyRateEvaluator):
@@ -16,7 +15,7 @@ class Metropolitan40kmStudy(Study):
     def reference(self, bin_ms=5):
         return metropolitan_scenario(4, revised_hardware=True)
 
-    def evaluator(self, point, directory, nodes=5, *, coverage=.99):
+    def evaluator(self, point, directory, nodes=5, *, coverage=.99, seed=42):
         reference = self.reference()
         scale = point.memory_multiplier
         scenario = replace(
@@ -28,7 +27,7 @@ class Metropolitan40kmStudy(Study):
         cutoffs = reference_cutoffs(reference.p_gen)
         return ExtendedKeyRate(
             scenario, NumericalPolicy(coverage=coverage, initial_horizon=16384), directory, max_dists=self.max_dists,
-            cutoffs=cutoffs, max_horizon=self.max_horizon, retry_errors=True,
+            cutoffs=cutoffs, max_horizon=self.max_horizon, seed=seed, retry_errors=True,
             free_cutoff_bounds=(1, cutoffs[-1]),
         )
 
@@ -36,7 +35,3 @@ class Metropolitan40kmStudy(Study):
 def reference_cutoffs(p_gen):
     # Retain the same bounds relative to the mean heralding wait.
     return cutoff_grid(round(0.5 / p_gen), round(32 / p_gen), 9)
-
-
-if __name__ == "__main__":
-    replay("metropolitan", Metropolitan40kmStudy, objective="skr")
